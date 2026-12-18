@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import {
   CommentAuthor,
   CommentFieldMapping,
+  CommentSchemaPreset,
   CommentSortOption,
   NormalizedComment,
 } from '../types';
@@ -12,18 +13,19 @@ import {
   deleteCommentInTree,
   insertCommentInTree,
   normalizeComment,
+  resolveSchemaMapping,
   sortCommentTree,
   updateCommentInTree,
 } from '../adapters/schemaAdapter';
-import { roomChatSchemaMapping } from '../adapters/roomChatAdapter';
 
 export interface UseCommentTreeOptions<T = Record<string, unknown>> {
   initialData?: T[];
-  schema?: CommentFieldMapping<T> | 'room-chat' | 'default';
+  schema?: CommentFieldMapping<T> | CommentSchemaPreset;
   enableNesting?: boolean;
   maxDepth?: number;
   sortBy?: CommentSortOption;
   currentUser?: CommentAuthor;
+  onError?: (error: unknown) => void;
 }
 
 export function useCommentTree<T = Record<string, unknown>>({
@@ -33,17 +35,10 @@ export function useCommentTree<T = Record<string, unknown>>({
   maxDepth = Infinity,
   sortBy = 'newest',
   currentUser,
+  onError,
 }: UseCommentTreeOptions<T>) {
   // Resolve schema mapping
-  const fieldMapping = useMemo(() => {
-    if (schema === 'room-chat') {
-      return roomChatSchemaMapping as unknown as CommentFieldMapping<T>;
-    }
-    if (schema === 'default' || !schema) {
-      return undefined;
-    }
-    return schema;
-  }, [schema]);
+  const fieldMapping = useMemo(() => resolveSchemaMapping<T>(schema), [schema]);
 
   // Convert raw initial data into NormalizedComment tree
   const initialTree = useMemo(() => {
@@ -58,6 +53,30 @@ export function useCommentTree<T = Record<string, unknown>>({
 
   const [tree, setTree] = useState<NormalizedComment<T>[]>(initialTree);
   const [currentSort, setCurrentSort] = useState<CommentSortOption>(sortBy);
+  const treeRef = useRef(tree);
+
+  useEffect(() => {
+    treeRef.current = tree;
+  }, [tree]);
+
+  /**
+   * Executes an optimistic local mutation and rolls back to the previous snapshot if `remoteAction` throws.
+   */
+  const runOptimistic = useCallback(
+    async <R>(mutate: () => void, remoteAction?: () => Promise<R> | R): Promise<R | undefined> => {
+      const snapshot = treeRef.current;
+      mutate();
+      if (!remoteAction) return undefined;
+      try {
+        return await remoteAction();
+      } catch (err) {
+        setTree(snapshot);
+        onError?.(err);
+        throw err;
+      }
+    },
+    [onError]
+  );
 
   // Sorted tree
   const sortedTree = useMemo(() => {
@@ -183,6 +202,7 @@ export function useCommentTree<T = Record<string, unknown>>({
     deleteComment,
     reactToComment,
     pinComment,
+    runOptimistic,
     totalComments,
   };
 }

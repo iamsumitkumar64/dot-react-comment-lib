@@ -24,6 +24,23 @@ interface CommentReaction {
     hasReacted?: boolean;
 }
 /**
+ * Built-in database schema preset names.
+ * Note: 'room-chat' is deprecated; use 'typeorm' instead.
+ */
+type CommentSchemaPreset = 'default' | 'typeorm' | 'prisma' | 'supabase' | 'snake-case'
+/** @deprecated Use 'typeorm' instead. Kept for backward compatibility. */
+ | 'room-chat';
+/**
+ * User item displayed in `@mention` autocomplete suggestions
+ */
+interface CommentMentionUser {
+    id: string;
+    name: string;
+    avatarUrl?: string | null;
+    handle?: string;
+    role?: string | null;
+}
+/**
  * Unified internal comment representation after applying schema adapter
  */
 interface NormalizedComment<TRaw = unknown> {
@@ -37,6 +54,7 @@ interface NormalizedComment<TRaw = unknown> {
     reactions?: CommentReaction[];
     isPinned?: boolean;
     depth: number;
+    replyCount?: number;
     replies?: NormalizedComment<TRaw>[];
     raw?: TRaw;
 }
@@ -60,6 +78,7 @@ interface CommentFieldMapping<T = Record<string, unknown>> {
     authorRoleKey?: KeyOrGetter<T, string | null | undefined>;
     reactionsKey?: KeyOrGetter<T, CommentReaction[] | undefined>;
     isPinnedKey?: KeyOrGetter<T, boolean | undefined>;
+    replyCountKey?: KeyOrGetter<T, number | undefined>;
     repliesKey?: KeyOrGetter<T, T[] | undefined>;
 }
 /**
@@ -87,9 +106,13 @@ interface CommentLabels {
     pinnedTag: string;
     deletedMessage: string;
     loadMoreReplies: string;
+    loadMoreComments: string;
+    loadingMore: string;
     hideReplies: string;
     viewReplies: (count: number) => string;
     noComments: string;
+    searchPlaceholder: string;
+    noSearchResults: string;
     sortNewest: string;
     sortOldest: string;
     sortPopular: string;
@@ -173,6 +196,12 @@ interface CommentCustomStyles {
     emptyState?: SxProps<Theme>;
     /** Deleted comment text */
     deletedCommentText?: SxProps<Theme>;
+    /** Load more comments / replies button */
+    loadMoreButton?: SxProps<Theme>;
+    /** Header search input */
+    searchInput?: SxProps<Theme>;
+    /** Highlighted comment container (e.g. deep-linked comment) */
+    highlightedComment?: SxProps<Theme>;
 }
 /**
  * Custom CSS class names for every UI component
@@ -194,6 +223,9 @@ interface CommentClassNames {
     threadLine?: string;
     replies?: string;
     emptyState?: string;
+    loadMoreButton?: string;
+    searchInput?: string;
+    highlightedComment?: string;
 }
 /**
  * Custom render slots for full UI control
@@ -316,6 +348,31 @@ interface NestedCommentsConfig {
      * @default true
      */
     autoFocusOnReply?: boolean;
+    /**
+     * Enable `@mention` autocomplete in the composer and mention highlighting in comment bodies.
+     * @default false
+     */
+    enableMentions?: boolean;
+    /**
+     * Automatically convert http(s) URLs in comment text into clickable links.
+     * @default true
+     */
+    linkifyUrls?: boolean;
+    /**
+     * Enable lightweight inline formatting (`**bold**`, `*italic*`, `` `code` ``).
+     * @default false
+     */
+    enableBasicFormatting?: boolean;
+    /**
+     * Show search/filter input in the comments header bar.
+     * @default false
+     */
+    showSearchControl?: boolean;
+    /**
+     * Enable optimistic UI updates for async callbacks when using `useCommentTree`.
+     * @default false
+     */
+    optimistic?: boolean;
 }
 /**
  * Permission checks (boolean or functional predicate per comment)
@@ -337,9 +394,9 @@ interface NestedCommentsProps<T = Record<string, unknown>> {
      */
     comments: T[];
     /**
-     * Database schema field mapping adapter or preset name ('room-chat' | 'default').
+     * Database schema field mapping adapter or preset name.
      */
-    schema?: CommentFieldMapping<T> | 'room-chat' | 'default';
+    schema?: CommentFieldMapping<T> | CommentSchemaPreset;
     /**
      * The currently logged-in user viewing/posting comments.
      */
@@ -421,6 +478,46 @@ interface NestedCommentsProps<T = Record<string, unknown>> {
      */
     onSortChange?: (sort: CommentSortOption) => void;
     /**
+     * Whether more top-level comments are available to load.
+     */
+    hasMore?: boolean;
+    /**
+     * Loading state for top-level pagination.
+     */
+    isLoadingMore?: boolean;
+    /**
+     * Callback fired when the user clicks "Load more comments".
+     */
+    onLoadMore?: () => Promise<void> | void;
+    /**
+     * Callback fired when the user clicks "Load more replies" on a thread with unloaded replies.
+     */
+    onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+    /**
+     * Static list of users for `@mention` autocomplete.
+     */
+    mentionUsers?: CommentMentionUser[];
+    /**
+     * Async or sync search callback for `@mention` autocomplete.
+     */
+    onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
+    /**
+     * Callback fired when a highlighted `@mention` is clicked.
+     */
+    onMentionClick?: (user: CommentMentionUser | string) => void;
+    /**
+     * Controlled search query string.
+     */
+    searchQuery?: string;
+    /**
+     * Controlled search query change handler.
+     */
+    onSearchChange?: (query: string) => void;
+    /**
+     * Comment ID to highlight and scroll into view (auto-expands ancestor threads).
+     */
+    highlightedCommentId?: string | null;
+    /**
      * Custom date formatter function. Defaults to relative time (e.g. "2h ago").
      */
     formatDate?: (date: Date | string | number) => string;
@@ -434,7 +531,7 @@ interface NestedCommentsProps<T = Record<string, unknown>> {
     sx?: SxProps<Theme>;
 }
 
-declare function NestedComments<T = Record<string, unknown>>({ comments: rawComments, schema, currentUser, config, permissions, labels, styles, classes, renderers, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onPinComment, onReportComment, onSortChange, formatDate, className, sx, }: NestedCommentsProps<T>): React__default.JSX.Element;
+declare function NestedComments<T = Record<string, unknown>>({ comments: rawComments, schema, currentUser, config, permissions, labels, styles, classes, renderers, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onPinComment, onReportComment, onSortChange, hasMore, isLoadingMore, onLoadMore, onLoadReplies, mentionUsers, onSearchMentions, onMentionClick, searchQuery, onSearchChange, highlightedCommentId, formatDate, className, sx, }: NestedCommentsProps<T>): React__default.JSX.Element;
 
 declare const CommentList: React__default.FC;
 
@@ -479,6 +576,15 @@ interface ThreadConnectorProps {
 }
 declare const ThreadConnector: React__default.NamedExoticComponent<ThreadConnectorProps>;
 
+interface MentionPopoverProps {
+    open: boolean;
+    anchorEl: HTMLElement | null;
+    users: CommentMentionUser[];
+    activeIndex: number;
+    onSelect: (user: CommentMentionUser) => void;
+}
+declare const MentionPopover: React__default.FC<MentionPopoverProps>;
+
 interface CommentContextValue<T = unknown> {
     comments: NormalizedComment<T>[];
     currentUser?: CommentAuthor;
@@ -490,6 +596,9 @@ interface CommentContextValue<T = unknown> {
     classes: CommentClassNames;
     sortBy: CommentSortOption;
     setSortBy: (sort: CommentSortOption) => void;
+    searchQuery: string;
+    setSearchQuery: (query: string) => void;
+    highlightedCommentId?: string | null;
     activeReplyId: string | null;
     setActiveReplyId: (id: string | null) => void;
     activeEditId: string | null;
@@ -497,6 +606,13 @@ interface CommentContextValue<T = unknown> {
     collapsedIds: Set<string>;
     toggleCollapse: (id: string) => void;
     isCollapsed: (id: string) => boolean;
+    hasMore?: boolean;
+    isLoadingMore?: boolean;
+    onLoadMore?: () => Promise<void> | void;
+    onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+    mentionUsers?: CommentMentionUser[];
+    onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
+    onMentionClick?: (user: CommentMentionUser | string) => void;
     handleSubmitComment: (content: string, parentId?: string | null) => Promise<boolean>;
     handleEditComment: (id: string, content: string) => Promise<boolean>;
     handleDeleteComment: (id: string) => Promise<boolean>;
@@ -519,6 +635,16 @@ interface CommentProviderProps<T = unknown> {
     formatDate?: (date: Date | string | number) => string;
     sortBy?: CommentSortOption;
     onSortChange?: (sort: CommentSortOption) => void;
+    searchQuery?: string;
+    onSearchChange?: (query: string) => void;
+    highlightedCommentId?: string | null;
+    hasMore?: boolean;
+    isLoadingMore?: boolean;
+    onLoadMore?: () => Promise<void> | void;
+    onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+    mentionUsers?: CommentMentionUser[];
+    onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
+    onMentionClick?: (user: CommentMentionUser | string) => void;
     onSubmitComment?: (data: {
         content: string;
         parentId: string | null;
@@ -549,18 +675,19 @@ interface CommentProviderProps<T = unknown> {
         comment: NormalizedComment<T>;
     }) => Promise<void> | void;
 }
-declare function CommentProvider<T = unknown>({ children, comments, currentUser, config: userConfig, permissions, labels: userLabels, styles, classes, renderers, formatDate, sortBy: controlledSortBy, onSortChange, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onPinComment, onReportComment, }: CommentProviderProps<T>): React__default.JSX.Element;
+declare function CommentProvider<T = unknown>({ children, comments, currentUser, config: userConfig, permissions, labels: userLabels, styles, classes, renderers, formatDate, sortBy: controlledSortBy, onSortChange, searchQuery: controlledSearchQuery, onSearchChange, highlightedCommentId, hasMore, isLoadingMore, onLoadMore, onLoadReplies, mentionUsers, onSearchMentions, onMentionClick, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onPinComment, onReportComment, }: CommentProviderProps<T>): React__default.JSX.Element;
 declare function useCommentContext<T = unknown>(): CommentContextValue<T>;
 
 interface UseCommentTreeOptions<T = Record<string, unknown>> {
     initialData?: T[];
-    schema?: CommentFieldMapping<T> | 'room-chat' | 'default';
+    schema?: CommentFieldMapping<T> | CommentSchemaPreset;
     enableNesting?: boolean;
     maxDepth?: number;
     sortBy?: CommentSortOption;
     currentUser?: CommentAuthor;
+    onError?: (error: unknown) => void;
 }
-declare function useCommentTree<T = Record<string, unknown>>({ initialData, schema, enableNesting, maxDepth, sortBy, currentUser, }: UseCommentTreeOptions<T>): {
+declare function useCommentTree<T = Record<string, unknown>>({ initialData, schema, enableNesting, maxDepth, sortBy, currentUser, onError, }: UseCommentTreeOptions<T>): {
     comments: NormalizedComment<T>[];
     rawTree: NormalizedComment<T>[];
     setTree: React.Dispatch<React.SetStateAction<NormalizedComment<T>[]>>;
@@ -571,9 +698,15 @@ declare function useCommentTree<T = Record<string, unknown>>({ initialData, sche
     deleteComment: (id: string, softDelete?: boolean) => void;
     reactToComment: (id: string, emoji: string, user?: CommentAuthor) => void;
     pinComment: (id: string) => void;
+    runOptimistic: <R>(mutate: () => void, remoteAction?: () => Promise<R> | R) => Promise<R | undefined>;
     totalComments: number;
 };
 
+/**
+ * Resolves a schema preset name or custom field mapping into a `CommentFieldMapping`.
+ * Supports `'room-chat'` as a deprecated alias for `'typeorm'`.
+ */
+declare function resolveSchemaMapping<T = Record<string, unknown>>(schema?: CommentFieldMapping<T> | CommentSchemaPreset): CommentFieldMapping<T> | undefined;
 /**
  * Helper to resolve a value either from an object key or a custom getter function.
  */
@@ -618,9 +751,9 @@ declare function deleteCommentInTree<T = unknown>(tree: NormalizedComment<T>[], 
 declare function sortCommentTree<T = unknown>(tree: NormalizedComment<T>[], sortOption?: CommentSortOption): NormalizedComment<T>[];
 
 /**
- * Interface matching RoomChatEntity
+ * TypeORM-style comment row (e.g. `uuid`, `message_parent_uuid`, `message`, `created_at`)
  */
-interface RoomChatEntityLike {
+interface TypeOrmCommentLike {
     uuid: string;
     message_parent_uuid?: string | null;
     message: string;
@@ -631,11 +764,117 @@ interface RoomChatEntityLike {
     author_name?: string;
     author_avatar?: string;
     author_role?: string;
-    reactions?: any[];
+    user?: {
+        uuid?: string;
+        id?: string;
+        name?: string;
+        username?: string;
+        avatar?: string;
+        avatarUrl?: string;
+        role?: string;
+    };
+    reactions?: CommentReaction[];
     is_pinned?: boolean;
+    reply_count?: number;
 }
 /**
- * Pre-configured adapter for TypeORM RoomChatEntity or similar relational DB schemas.
+ * Prisma-style comment record (`id`, `parentId`, `content`, `createdAt`, `author`/`user`, `replies`)
+ */
+interface PrismaCommentLike {
+    id: string;
+    parentId?: string | null;
+    content: string;
+    createdAt: Date | string;
+    updatedAt?: Date | string | null;
+    deletedAt?: Date | string | null;
+    authorId?: string;
+    author?: {
+        id: string;
+        name: string;
+        avatarUrl?: string | null;
+        image?: string | null;
+        role?: string | null;
+    };
+    user?: {
+        id: string;
+        name: string;
+        image?: string | null;
+        avatarUrl?: string | null;
+        role?: string | null;
+    };
+    reactions?: CommentReaction[];
+    isPinned?: boolean;
+    _count?: {
+        replies?: number;
+    };
+    replies?: PrismaCommentLike[];
+}
+/**
+ * Supabase / Postgres snake_case comment row (`id`, `parent_id`, `content`/`body`, `created_at`, `profiles`)
+ */
+interface SupabaseCommentLike {
+    id: string;
+    parent_id?: string | null;
+    content?: string;
+    body?: string;
+    created_at: Date | string;
+    updated_at?: Date | string | null;
+    deleted_at?: Date | string | null;
+    user_id?: string;
+    author_id?: string;
+    profiles?: {
+        id?: string;
+        full_name?: string;
+        username?: string;
+        name?: string;
+        avatar_url?: string | null;
+        role?: string | null;
+    };
+    reactions?: CommentReaction[];
+    is_pinned?: boolean;
+    reply_count?: number;
+}
+/**
+ * Generic snake_case SQL / REST API comment row
+ */
+interface SnakeCaseCommentLike {
+    id: string;
+    parent_id?: string | null;
+    content: string;
+    created_at: Date | string;
+    updated_at?: Date | string | null;
+    deleted_at?: Date | string | null;
+    author_id?: string;
+    author_name?: string;
+    author_avatar?: string | null;
+    author_role?: string | null;
+    reactions?: CommentReaction[];
+    is_pinned?: boolean;
+    reply_count?: number;
+}
+/**
+ * Pre-configured adapter for TypeORM entities using `uuid` and `message_parent_uuid`.
+ */
+declare const typeOrmSchemaMapping: CommentFieldMapping<TypeOrmCommentLike>;
+/**
+ * Pre-configured adapter for Prisma models (camelCase + optional `_count.replies`).
+ */
+declare const prismaSchemaMapping: CommentFieldMapping<PrismaCommentLike>;
+/**
+ * Pre-configured adapter for Supabase / PostgREST rows with joined `profiles`.
+ */
+declare const supabaseSchemaMapping: CommentFieldMapping<SupabaseCommentLike>;
+/**
+ * Pre-configured adapter for generic snake_case SQL / REST APIs.
+ */
+declare const snakeCaseSchemaMapping: CommentFieldMapping<SnakeCaseCommentLike>;
+
+/**
+ * @deprecated Use `TypeOrmCommentLike` instead. Kept for backward compatibility.
+ */
+type RoomChatEntityLike = TypeOrmCommentLike;
+/**
+ * @deprecated Use `typeOrmSchemaMapping` (or `schema="typeorm"`) instead. Kept for backward compatibility.
  */
 declare const roomChatSchemaMapping: CommentFieldMapping<RoomChatEntityLike>;
 
@@ -655,4 +894,17 @@ declare function stringToColor(str?: string | null): string;
 
 declare const defaultLabels: CommentLabels;
 
-export { CommentActions, type CommentActionsProps, type CommentAuthor, CommentAvatar, type CommentAvatarProps, type CommentClassNames, CommentComposer, type CommentComposerProps, type CommentContextValue, type CommentCustomRenderers, type CommentCustomStyles, type CommentFieldMapping, CommentItem, type CommentItemProps, type CommentLabels, CommentList, type CommentPermissions, CommentProvider, type CommentProviderProps, type CommentReaction, type CommentSortOption, type ComposerRenderProps, EmojiReactionPicker, type EmojiReactionPickerProps, type KeyOrGetter, NestedComments, type NestedCommentsConfig, type NestedCommentsProps, type NormalizedComment, type RoomChatEntityLike, ThreadConnector, type ThreadConnectorProps, type UseCommentTreeOptions, buildCommentTree, defaultConfig, defaultFieldMapping, defaultLabels, deleteCommentInTree, findCommentInTree, flattenCommentTree, formatRelativeTime, getInitials, insertCommentInTree, normalizeComment, resolveValue, roomChatSchemaMapping, sortCommentTree, stringToColor, updateCommentInTree, useCommentContext, useCommentTree };
+interface FormatCommentContentOptions {
+    linkifyUrls?: boolean;
+    enableBasicFormatting?: boolean;
+    enableMentions?: boolean;
+    mentionUsers?: CommentMentionUser[];
+    onMentionClick?: (user: CommentMentionUser | string) => void;
+}
+/**
+ * Safely renders comment text with optional URL linkification, `@mention` highlighting,
+ * and lightweight inline formatting (`**bold**`, `*italic*`, `` `code` ``).
+ */
+declare function formatCommentContent(text: string, options?: FormatCommentContentOptions): React__default.ReactNode;
+
+export { CommentActions, type CommentActionsProps, type CommentAuthor, CommentAvatar, type CommentAvatarProps, type CommentClassNames, CommentComposer, type CommentComposerProps, type CommentContextValue, type CommentCustomRenderers, type CommentCustomStyles, type CommentFieldMapping, CommentItem, type CommentItemProps, type CommentLabels, CommentList, type CommentMentionUser, type CommentPermissions, CommentProvider, type CommentProviderProps, type CommentReaction, type CommentSchemaPreset, type CommentSortOption, type ComposerRenderProps, EmojiReactionPicker, type EmojiReactionPickerProps, type FormatCommentContentOptions, type KeyOrGetter, MentionPopover, type MentionPopoverProps, NestedComments, type NestedCommentsConfig, type NestedCommentsProps, type NormalizedComment, type PrismaCommentLike, type RoomChatEntityLike, type SnakeCaseCommentLike, type SupabaseCommentLike, ThreadConnector, type ThreadConnectorProps, type TypeOrmCommentLike, type UseCommentTreeOptions, buildCommentTree, defaultConfig, defaultFieldMapping, defaultLabels, deleteCommentInTree, findCommentInTree, flattenCommentTree, formatCommentContent, formatRelativeTime, getInitials, insertCommentInTree, normalizeComment, prismaSchemaMapping, resolveSchemaMapping, resolveValue, roomChatSchemaMapping, snakeCaseSchemaMapping, sortCommentTree, stringToColor, supabaseSchemaMapping, typeOrmSchemaMapping, updateCommentInTree, useCommentContext, useCommentTree };

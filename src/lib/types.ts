@@ -25,6 +25,30 @@ export interface CommentReaction {
 }
 
 /**
+ * Built-in database schema preset names.
+ * Note: 'room-chat' is deprecated; use 'typeorm' instead.
+ */
+export type CommentSchemaPreset =
+  | 'default'
+  | 'typeorm'
+  | 'prisma'
+  | 'supabase'
+  | 'snake-case'
+  /** @deprecated Use 'typeorm' instead. Kept for backward compatibility. */
+  | 'room-chat';
+
+/**
+ * User item displayed in `@mention` autocomplete suggestions
+ */
+export interface CommentMentionUser {
+  id: string;
+  name: string;
+  avatarUrl?: string | null;
+  handle?: string;
+  role?: string | null;
+}
+
+/**
  * Unified internal comment representation after applying schema adapter
  */
 export interface NormalizedComment<TRaw = unknown> {
@@ -38,6 +62,7 @@ export interface NormalizedComment<TRaw = unknown> {
   reactions?: CommentReaction[];
   isPinned?: boolean;
   depth: number;
+  replyCount?: number;
   replies?: NormalizedComment<TRaw>[];
   raw?: TRaw;
 }
@@ -67,6 +92,7 @@ export interface CommentFieldMapping<T = Record<string, unknown>> {
   // Reactions & status
   reactionsKey?: KeyOrGetter<T, CommentReaction[] | undefined>;
   isPinnedKey?: KeyOrGetter<T, boolean | undefined>;
+  replyCountKey?: KeyOrGetter<T, number | undefined>;
   repliesKey?: KeyOrGetter<T, T[] | undefined>;
 }
 
@@ -96,9 +122,13 @@ export interface CommentLabels {
   pinnedTag: string;
   deletedMessage: string;
   loadMoreReplies: string;
+  loadMoreComments: string;
+  loadingMore: string;
   hideReplies: string;
   viewReplies: (count: number) => string;
   noComments: string;
+  searchPlaceholder: string;
+  noSearchResults: string;
   sortNewest: string;
   sortOldest: string;
   sortPopular: string;
@@ -183,6 +213,12 @@ export interface CommentCustomStyles {
   emptyState?: SxProps<Theme>;
   /** Deleted comment text */
   deletedCommentText?: SxProps<Theme>;
+  /** Load more comments / replies button */
+  loadMoreButton?: SxProps<Theme>;
+  /** Header search input */
+  searchInput?: SxProps<Theme>;
+  /** Highlighted comment container (e.g. deep-linked comment) */
+  highlightedComment?: SxProps<Theme>;
 }
 
 /**
@@ -205,6 +241,9 @@ export interface CommentClassNames {
   threadLine?: string;
   replies?: string;
   emptyState?: string;
+  loadMoreButton?: string;
+  searchInput?: string;
+  highlightedComment?: string;
 }
 
 /**
@@ -347,6 +386,36 @@ export interface NestedCommentsConfig {
    * @default true
    */
   autoFocusOnReply?: boolean;
+
+  /**
+   * Enable `@mention` autocomplete in the composer and mention highlighting in comment bodies.
+   * @default false
+   */
+  enableMentions?: boolean;
+
+  /**
+   * Automatically convert http(s) URLs in comment text into clickable links.
+   * @default true
+   */
+  linkifyUrls?: boolean;
+
+  /**
+   * Enable lightweight inline formatting (`**bold**`, `*italic*`, `` `code` ``).
+   * @default false
+   */
+  enableBasicFormatting?: boolean;
+
+  /**
+   * Show search/filter input in the comments header bar.
+   * @default false
+   */
+  showSearchControl?: boolean;
+
+  /**
+   * Enable optimistic UI updates for async callbacks when using `useCommentTree`.
+   * @default false
+   */
+  optimistic?: boolean;
 }
 
 /**
@@ -371,9 +440,9 @@ export interface NestedCommentsProps<T = Record<string, unknown>> {
   comments: T[];
 
   /**
-   * Database schema field mapping adapter or preset name ('room-chat' | 'default').
+   * Database schema field mapping adapter or preset name.
    */
-  schema?: CommentFieldMapping<T> | 'room-chat' | 'default';
+  schema?: CommentFieldMapping<T> | CommentSchemaPreset;
 
   /**
    * The currently logged-in user viewing/posting comments.
@@ -468,6 +537,56 @@ export interface NestedCommentsProps<T = Record<string, unknown>> {
    * Controlled sort change handler.
    */
   onSortChange?: (sort: CommentSortOption) => void;
+
+  /**
+   * Whether more top-level comments are available to load.
+   */
+  hasMore?: boolean;
+
+  /**
+   * Loading state for top-level pagination.
+   */
+  isLoadingMore?: boolean;
+
+  /**
+   * Callback fired when the user clicks "Load more comments".
+   */
+  onLoadMore?: () => Promise<void> | void;
+
+  /**
+   * Callback fired when the user clicks "Load more replies" on a thread with unloaded replies.
+   */
+  onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+
+  /**
+   * Static list of users for `@mention` autocomplete.
+   */
+  mentionUsers?: CommentMentionUser[];
+
+  /**
+   * Async or sync search callback for `@mention` autocomplete.
+   */
+  onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
+
+  /**
+   * Callback fired when a highlighted `@mention` is clicked.
+   */
+  onMentionClick?: (user: CommentMentionUser | string) => void;
+
+  /**
+   * Controlled search query string.
+   */
+  searchQuery?: string;
+
+  /**
+   * Controlled search query change handler.
+   */
+  onSearchChange?: (query: string) => void;
+
+  /**
+   * Comment ID to highlight and scroll into view (auto-expands ancestor threads).
+   */
+  highlightedCommentId?: string | null;
 
   /**
    * Custom date formatter function. Defaults to relative time (e.g. "2h ago").

@@ -17,6 +17,8 @@ export { EmojiReactionPicker } from './components/EmojiReactionPicker';
 export type { EmojiReactionPickerProps } from './components/EmojiReactionPicker';
 export { ThreadConnector } from './components/ThreadConnector';
 export type { ThreadConnectorProps } from './components/ThreadConnector';
+export { MentionPopover } from './components/MentionPopover';
+export type { MentionPopoverProps } from './components/MentionPopover';
 
 // Context & Hooks
 export {
@@ -43,7 +45,21 @@ export {
   deleteCommentInTree,
   sortCommentTree,
   resolveValue,
+  resolveSchemaMapping,
 } from './adapters/schemaAdapter';
+
+export {
+  typeOrmSchemaMapping,
+  prismaSchemaMapping,
+  supabaseSchemaMapping,
+  snakeCaseSchemaMapping,
+} from './adapters/presets';
+export type {
+  TypeOrmCommentLike,
+  PrismaCommentLike,
+  SupabaseCommentLike,
+  SnakeCaseCommentLike,
+} from './adapters/presets';
 
 export {
   roomChatSchemaMapping,
@@ -54,13 +70,17 @@ export type { RoomChatEntityLike } from './adapters/roomChatAdapter';
 export { formatRelativeTime } from './utils/dateFormatter';
 export { getInitials, stringToColor } from './utils/avatarUtils';
 export { defaultLabels } from './utils/defaultLabels';
+export { formatCommentContent } from './utils/formatCommentContent';
+export type { FormatCommentContentOptions } from './utils/formatCommentContent';
 
 // Types
 export type {
   CommentAuthor,
+  CommentMentionUser,
   CommentReaction,
   NormalizedComment,
   CommentFieldMapping,
+  CommentSchemaPreset,
   KeyOrGetter,
   CommentSortOption,
   CommentLabels,

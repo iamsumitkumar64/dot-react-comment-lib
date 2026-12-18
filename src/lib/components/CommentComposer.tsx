@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useCallback, Suspense, lazy } from 'react';
+import React, { useRef, useState, useCallback, useEffect, Suspense, lazy } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -16,12 +16,14 @@ import { useTheme } from '@mui/material/styles';
 import SentimentSatisfiedAltOutlinedIcon from '@mui/icons-material/SentimentSatisfiedAltOutlined';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { CommentAuthor, NormalizedComment } from '../types';
+import { CommentAuthor, CommentMentionUser, NormalizedComment } from '../types';
 import { useCommentContext } from '../context/CommentContext';
 import { CommentAvatar } from './CommentAvatar';
+import { MentionPopover } from './MentionPopover';
 
 // Lazy load emoji-picker-react for blazing fast composer load
 const EmojiPickerLazy = lazy(() => import('emoji-picker-react'));
+const EMPTY_MENTION_USERS: CommentMentionUser[] = [];
 
 export interface CommentComposerProps {
   parentId?: string | null;
@@ -53,14 +55,21 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
     styles,
     classes,
     renderers,
+    mentionUsers: rawMentionUsers,
+    onSearchMentions,
     handleSubmitComment,
     handleEditComment,
   } = useCommentContext();
+  const mentionUsers = rawMentionUsers ?? EMPTY_MENTION_USERS;
 
   const theme = useTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<HTMLButtonElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const [mentionStartIdx, setMentionStartIdx] = useState<number>(-1);
+  const [mentionResults, setMentionResults] = useState<CommentMentionUser[]>([]);
+  const [mentionActiveIdx, setMentionActiveIdx] = useState<number>(0);
 
   // Validation Schema via Zod
   const commentSchema = z.object({
@@ -90,6 +99,89 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
   });
 
   const contentValue = watch('content') || '';
+
+  const activeMentionResults =
+    config.enableMentions && mentionQuery !== null ? mentionResults : EMPTY_MENTION_USERS;
+
+  // Resolve mention suggestions when `@query` is active
+  useEffect(() => {
+    if (!config.enableMentions || mentionQuery === null) {
+      return;
+    }
+
+    let cancelled = false;
+    const q = mentionQuery.toLowerCase();
+
+    async function loadSuggestions() {
+      if (onSearchMentions) {
+        try {
+          const res = await onSearchMentions(mentionQuery || '');
+          if (!cancelled) {
+            setMentionResults(res);
+            setMentionActiveIdx(0);
+          }
+        } catch {
+          if (!cancelled) setMentionResults([]);
+        }
+        return;
+      }
+
+      const filtered = mentionUsers.filter(
+        (u) =>
+          u.name.toLowerCase().includes(q) ||
+          (u.handle && u.handle.toLowerCase().includes(q))
+      );
+      if (!cancelled) {
+        setMentionResults(filtered.slice(0, 8));
+        setMentionActiveIdx(0);
+      }
+    }
+
+    loadSuggestions();
+    return () => {
+      cancelled = true;
+    };
+  }, [config.enableMentions, mentionQuery, mentionUsers, onSearchMentions]);
+
+  const detectMentionAtCursor = useCallback(
+    (value: string, cursorPos: number) => {
+      if (!config.enableMentions) return;
+      const beforeCursor = value.slice(0, cursorPos);
+      const match = beforeCursor.match(/(?:^|\s)@([a-zA-Z0-9_.-]*)$/);
+      if (match) {
+        const query = match[1];
+        setMentionQuery(query);
+        setMentionStartIdx(cursorPos - query.length - 1);
+      } else {
+        setMentionQuery(null);
+        setMentionStartIdx(-1);
+      }
+    },
+    [config.enableMentions]
+  );
+
+  const handleSelectMention = useCallback(
+    (user: CommentMentionUser) => {
+      const current = getValues('content') || '';
+      const cursor = textareaRef.current?.selectionStart ?? current.length;
+      const start = mentionStartIdx >= 0 ? mentionStartIdx : cursor;
+      const token = `@${user.handle || user.name.replace(/\s+/g, '')} `;
+      const updated = current.slice(0, start) + token + current.slice(cursor);
+
+      setValue('content', updated, { shouldValidate: true, shouldDirty: true });
+      setMentionQuery(null);
+      setMentionStartIdx(-1);
+
+      setTimeout(() => {
+        if (textareaRef.current) {
+          textareaRef.current.focus();
+          const nextPos = start + token.length;
+          textareaRef.current.setSelectionRange(nextPos, nextPos);
+        }
+      }, 20);
+    },
+    [getValues, mentionStartIdx, setValue]
+  );
 
   const defaultPlaceholder = isReply
     ? labels.writeReplyPlaceholder
@@ -261,6 +353,45 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
                 textareaRef.current = el;
                 field.ref(el);
               }}
+              onChange={(e) => {
+                field.onChange(e);
+                detectMentionAtCursor(e.target.value, e.target.selectionStart ?? e.target.value.length);
+              }}
+              onKeyDown={(e) => {
+                if (mentionQuery !== null && activeMentionResults.length > 0) {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setMentionActiveIdx((prev) => (prev + 1) % activeMentionResults.length);
+                    return;
+                  }
+                  if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setMentionActiveIdx((prev) => (prev - 1 + activeMentionResults.length) % activeMentionResults.length);
+                    return;
+                  }
+                  if (e.key === 'Enter' || e.key === 'Tab') {
+                    e.preventDefault();
+                    handleSelectMention(activeMentionResults[mentionActiveIdx]);
+                    return;
+                  }
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setMentionQuery(null);
+                    return;
+                  }
+                }
+
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSubmit(onFormSubmit)();
+                  return;
+                }
+
+                if (e.key === 'Escape' && onCancel) {
+                  e.preventDefault();
+                  onCancel();
+                }
+              }}
               multiline
               minRows={isReply || isEdit ? 2 : 3}
               maxRows={10}
@@ -292,6 +423,17 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
           >
             {errors.content.message}
           </Typography>
+        )}
+
+        {/* @Mention Autocomplete Popover */}
+        {config.enableMentions && (
+          <MentionPopover
+            open={mentionQuery !== null && activeMentionResults.length > 0}
+            anchorEl={textareaRef.current}
+            users={activeMentionResults}
+            activeIndex={mentionActiveIdx}
+            onSelect={handleSelectMention}
+          />
         )}
 
         {/* Bottom Toolbar */}

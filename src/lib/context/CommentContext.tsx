@@ -7,6 +7,7 @@ import {
   CommentCustomRenderers,
   CommentCustomStyles,
   CommentLabels,
+  CommentMentionUser,
   CommentPermissions,
   CommentSortOption,
   NestedCommentsConfig,
@@ -31,6 +32,9 @@ export interface CommentContextValue<T = unknown> {
   // State
   sortBy: CommentSortOption;
   setSortBy: (sort: CommentSortOption) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  highlightedCommentId?: string | null;
   activeReplyId: string | null;
   setActiveReplyId: (id: string | null) => void;
   activeEditId: string | null;
@@ -38,6 +42,15 @@ export interface CommentContextValue<T = unknown> {
   collapsedIds: Set<string>;
   toggleCollapse: (id: string) => void;
   isCollapsed: (id: string) => boolean;
+
+  // Pagination & Mentions
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => Promise<void> | void;
+  onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+  mentionUsers?: CommentMentionUser[];
+  onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
+  onMentionClick?: (user: CommentMentionUser | string) => void;
 
   // Actions
   handleSubmitComment: (content: string, parentId?: string | null) => Promise<boolean>;
@@ -72,6 +85,11 @@ export const defaultConfig: Required<NestedCommentsConfig> = {
   minContentLength: 1,
   maxContentLength: 5000,
   autoFocusOnReply: true,
+  enableMentions: false,
+  linkifyUrls: true,
+  enableBasicFormatting: false,
+  showSearchControl: false,
+  optimistic: false,
 };
 
 export interface CommentProviderProps<T = unknown> {
@@ -87,6 +105,16 @@ export interface CommentProviderProps<T = unknown> {
   formatDate?: (date: Date | string | number) => string;
   sortBy?: CommentSortOption;
   onSortChange?: (sort: CommentSortOption) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  highlightedCommentId?: string | null;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => Promise<void> | void;
+  onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+  mentionUsers?: CommentMentionUser[];
+  onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
+  onMentionClick?: (user: CommentMentionUser | string) => void;
   onSubmitComment?: (data: { content: string; parentId: string | null; parentComment?: NormalizedComment<T> }) => Promise<void> | void;
   onEditComment?: (data: { id: string; content: string; comment: NormalizedComment<T> }) => Promise<void> | void;
   onDeleteComment?: (data: { id: string; comment: NormalizedComment<T> }) => Promise<void> | void;
@@ -108,6 +136,16 @@ export function CommentProvider<T = unknown>({
   formatDate = formatRelativeTime,
   sortBy: controlledSortBy,
   onSortChange,
+  searchQuery: controlledSearchQuery,
+  onSearchChange,
+  highlightedCommentId,
+  hasMore,
+  isLoadingMore,
+  onLoadMore,
+  onLoadReplies,
+  mentionUsers,
+  onSearchMentions,
+  onMentionClick,
   onSubmitComment,
   onEditComment,
   onDeleteComment,
@@ -136,9 +174,44 @@ export function CommentProvider<T = unknown>({
     onSortChange?.(newSort);
   }, [onSortChange]);
 
+  const [internalSearchQuery, setInternalSearchQuery] = useState<string>('');
+  const currentSearchQuery = controlledSearchQuery !== undefined ? controlledSearchQuery : internalSearchQuery;
+
+  const handleSearchChange = useCallback((query: string) => {
+    setInternalSearchQuery(query);
+    onSearchChange?.(query);
+  }, [onSearchChange]);
+
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [activeEditId, setActiveEditId] = useState<string | null>(null);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
+
+  // Compute ancestor IDs for highlightedCommentId without triggering effect setState
+  const highlightedAncestorIds = useMemo(() => {
+    const result = new Set<string>();
+    if (!highlightedCommentId) return result;
+
+    function findAncestors(
+      nodes: NormalizedComment<T>[],
+      targetId: string,
+      ancestors: string[] = []
+    ): string[] | null {
+      for (const node of nodes) {
+        if (node.id === targetId) return ancestors;
+        if (node.replies && node.replies.length > 0) {
+          const found = findAncestors(node.replies, targetId, [...ancestors, node.id]);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    const found = findAncestors(comments, highlightedCommentId);
+    if (found) {
+      found.forEach((id) => result.add(id));
+    }
+    return result;
+  }, [highlightedCommentId, comments]);
 
   const toggleCollapse = useCallback((id: string) => {
     setCollapsedIds((prev) => {
@@ -154,9 +227,12 @@ export function CommentProvider<T = unknown>({
 
   const isCollapsed = useCallback((id: string) => {
     if (!mergedConfig.collapsible) return false;
+    if (highlightedAncestorIds.has(id) && !collapsedIds.has(id)) {
+      return false;
+    }
     const explicitlyCollapsed = collapsedIds.has(id);
     return mergedConfig.defaultExpanded ? explicitlyCollapsed : !explicitlyCollapsed;
-  }, [mergedConfig.collapsible, mergedConfig.defaultExpanded, collapsedIds]);
+  }, [mergedConfig.collapsible, mergedConfig.defaultExpanded, collapsedIds, highlightedAncestorIds]);
 
   // Helper to find normalized comment by ID
   const findComment = useCallback((id: string): NormalizedComment<T> | undefined => {
@@ -259,6 +335,9 @@ export function CommentProvider<T = unknown>({
     renderers,
     sortBy: currentSort,
     setSortBy: handleSortChange,
+    searchQuery: currentSearchQuery,
+    setSearchQuery: handleSearchChange,
+    highlightedCommentId,
     activeReplyId,
     setActiveReplyId,
     activeEditId,
@@ -266,6 +345,13 @@ export function CommentProvider<T = unknown>({
     collapsedIds,
     toggleCollapse,
     isCollapsed,
+    hasMore,
+    isLoadingMore,
+    onLoadMore,
+    onLoadReplies,
+    mentionUsers,
+    onSearchMentions,
+    onMentionClick,
     handleSubmitComment,
     handleEditComment,
     handleDeleteComment,
@@ -284,11 +370,21 @@ export function CommentProvider<T = unknown>({
     renderers,
     currentSort,
     handleSortChange,
+    currentSearchQuery,
+    handleSearchChange,
+    highlightedCommentId,
     activeReplyId,
     activeEditId,
     collapsedIds,
     toggleCollapse,
     isCollapsed,
+    hasMore,
+    isLoadingMore,
+    onLoadMore,
+    onLoadReplies,
+    mentionUsers,
+    onSearchMentions,
+    onMentionClick,
     handleSubmitComment,
     handleEditComment,
     handleDeleteComment,

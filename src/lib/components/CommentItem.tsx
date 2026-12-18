@@ -1,17 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
 import Collapse from '@mui/material/Collapse';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import { useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import { NormalizedComment } from '../types';
 import { useCommentContext } from '../context/CommentContext';
+import { formatCommentContent } from '../utils/formatCommentContent';
 import { CommentAvatar } from './CommentAvatar';
 import { EmojiReactionPicker } from './EmojiReactionPicker';
 import { CommentActions } from './CommentActions';
@@ -36,15 +38,43 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({ comment }) => {
     isCollapsed,
     toggleCollapse,
     formatDate,
+    highlightedCommentId,
+    mentionUsers,
+    onMentionClick,
+    onLoadReplies,
   } = useCommentContext();
 
   const theme = useTheme();
+  const itemRef = useRef<HTMLDivElement | null>(null);
+  const [isLoadingReplies, setIsLoadingReplies] = useState(false);
 
+  const isHighlighted = Boolean(highlightedCommentId && highlightedCommentId === comment.id);
   const isDeleted = Boolean(comment.deletedAt);
   const isEditing = activeEditId === comment.id;
   const isReplying = activeReplyId === comment.id;
-  const hasReplies = Boolean(comment.replies && comment.replies.length > 0);
+  const loadedRepliesCount = comment.replies?.length ?? 0;
+  const hasReplies = loadedRepliesCount > 0;
+  const hasMoreReplies =
+    Boolean(onLoadReplies) &&
+    typeof comment.replyCount === 'number' &&
+    comment.replyCount > loadedRepliesCount;
   const collapsed = isCollapsed(comment.id);
+
+  useEffect(() => {
+    if (isHighlighted && itemRef.current) {
+      itemRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [isHighlighted]);
+
+  const handleLoadMoreReplies = async () => {
+    if (!onLoadReplies || isLoadingReplies) return;
+    try {
+      setIsLoadingReplies(true);
+      await onLoadReplies(comment);
+    } finally {
+      setIsLoadingReplies(false);
+    }
+  };
 
   // If comment is soft-deleted and config says 'hide', don't render anything
   if (isDeleted && config.softDeleteHandling === 'hide') {
@@ -201,20 +231,46 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({ comment }) => {
         styles.commentBody,
       ] as any}
     >
-      {comment.content}
+      {formatCommentContent(comment.content, {
+        linkifyUrls: config.linkifyUrls,
+        enableBasicFormatting: config.enableBasicFormatting,
+        enableMentions: config.enableMentions,
+        mentionUsers,
+        onMentionClick,
+      })}
     </Typography>
   );
 
+  const itemClassName = [
+    classes.commentItem,
+    isHighlighted ? classes.highlightedComment : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ') || undefined;
+
   return (
     <Box
-      className={classes.commentItem}
+      ref={itemRef}
+      id={`comment-${comment.id}`}
+      className={itemClassName}
       sx={[
         {
           position: 'relative',
           mt: 1.5,
           mb: 1.5,
+          ...(isHighlighted
+            ? {
+                borderRadius: 2,
+                p: 1,
+                mx: -1,
+                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                outline: `1px solid ${alpha(theme.palette.primary.main, 0.35)}`,
+                transition: 'background-color 0.3s ease',
+              }
+            : {}),
         },
         styles.commentItem,
+        isHighlighted ? styles.highlightedComment : undefined,
       ] as any}
     >
       {/* Visual Thread Connector Line on Left */}
@@ -342,6 +398,34 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({ comment }) => {
                 ))}
               </Box>
             </Collapse>
+          )}
+
+          {/* Lazy-load more replies for this thread */}
+          {config.enableNesting && hasMoreReplies && !collapsed && (
+            <Box sx={{ pl: `${config.indentSize}px`, mt: 0.5 }}>
+              <Button
+                size="small"
+                variant="text"
+                disabled={isLoadingReplies}
+                onClick={handleLoadMoreReplies}
+                className={classes.loadMoreButton}
+                startIcon={
+                  isLoadingReplies ? <CircularProgress size={12} color="inherit" /> : undefined
+                }
+                sx={[
+                  {
+                    textTransform: 'none',
+                    fontSize: '0.775rem',
+                    fontWeight: 600,
+                    py: 0.25,
+                    px: 1,
+                  },
+                  styles.loadMoreButton,
+                ] as any}
+              >
+                {isLoadingReplies ? labels.loadingMore : labels.loadMoreReplies}
+              </Button>
+            </Box>
           )}
         </Box>
       </Box>

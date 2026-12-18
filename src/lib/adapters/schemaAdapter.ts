@@ -2,10 +2,45 @@ import {
   CommentAuthor,
   CommentFieldMapping,
   CommentReaction,
+  CommentSchemaPreset,
   CommentSortOption,
   KeyOrGetter,
   NormalizedComment,
 } from '../types';
+import {
+  prismaSchemaMapping,
+  snakeCaseSchemaMapping,
+  supabaseSchemaMapping,
+  typeOrmSchemaMapping,
+} from './presets';
+
+/**
+ * Resolves a schema preset name or custom field mapping into a `CommentFieldMapping`.
+ * Supports `'room-chat'` as a deprecated alias for `'typeorm'`.
+ */
+export function resolveSchemaMapping<T = Record<string, unknown>>(
+  schema?: CommentFieldMapping<T> | CommentSchemaPreset
+): CommentFieldMapping<T> | undefined {
+  if (!schema || schema === 'default') {
+    return undefined;
+  }
+  if (typeof schema === 'string') {
+    switch (schema) {
+      case 'typeorm':
+      case 'room-chat':
+        return typeOrmSchemaMapping as unknown as CommentFieldMapping<T>;
+      case 'prisma':
+        return prismaSchemaMapping as unknown as CommentFieldMapping<T>;
+      case 'supabase':
+        return supabaseSchemaMapping as unknown as CommentFieldMapping<T>;
+      case 'snake-case':
+        return snakeCaseSchemaMapping as unknown as CommentFieldMapping<T>;
+      default:
+        return undefined;
+    }
+  }
+  return schema;
+}
 
 /**
  * Helper to resolve a value either from an object key or a custom getter function.
@@ -60,6 +95,7 @@ export const defaultFieldMapping: CommentFieldMapping<Record<string, unknown>> =
   },
   reactionsKey: (item: any) => item.reactions || [],
   isPinnedKey: (item: any) => Boolean(item.isPinned ?? item.is_pinned ?? item.pinned),
+  replyCountKey: (item: any) => item.replyCount ?? item.reply_count ?? item._count?.replies,
   repliesKey: (item: any) => item.replies ?? item.children,
 };
 
@@ -101,6 +137,7 @@ export function normalizeComment<T = Record<string, unknown>>(
 
   const reactions = resolveValue(rawItem, map.reactionsKey, []) || [];
   const isPinned = Boolean(resolveValue(rawItem, map.isPinnedKey, false));
+  const replyCount = resolveValue(rawItem, map.replyCountKey, undefined);
 
   // Process nested replies if present in raw item
   const rawReplies = resolveValue(rawItem, map.repliesKey, undefined);
@@ -122,6 +159,7 @@ export function normalizeComment<T = Record<string, unknown>>(
     reactions: reactions as CommentReaction[],
     isPinned,
     depth: currentDepth,
+    replyCount: typeof replyCount === 'number' ? replyCount : undefined,
     replies,
     raw: rawItem,
   };

@@ -2,13 +2,13 @@
 
 import React, { useMemo } from 'react';
 import Box from '@mui/material/Box';
-import { NestedCommentsProps, CommentFieldMapping } from '../types';
+import { NestedCommentsProps } from '../types';
 import {
   buildCommentTree,
   normalizeComment,
+  resolveSchemaMapping,
   sortCommentTree,
 } from '../adapters/schemaAdapter';
-import { roomChatSchemaMapping } from '../adapters/roomChatAdapter';
 import { CommentProvider } from '../context/CommentContext';
 import { CommentList } from './CommentList';
 
@@ -29,20 +29,25 @@ export function NestedComments<T = Record<string, unknown>>({
   onPinComment,
   onReportComment,
   onSortChange,
+  hasMore,
+  isLoadingMore,
+  onLoadMore,
+  onLoadReplies,
+  mentionUsers,
+  onSearchMentions,
+  onMentionClick,
+  searchQuery,
+  onSearchChange,
+  highlightedCommentId,
   formatDate,
   className,
   sx,
 }: NestedCommentsProps<T>) {
   // Resolve schema mapping
-  const fieldMapping = useMemo(() => {
-    if (schema === 'room-chat') {
-      return roomChatSchemaMapping as unknown as CommentFieldMapping<T>;
-    }
-    if (schema === 'default' || !schema) {
-      return undefined;
-    }
-    return schema;
-  }, [schema]);
+  const fieldMapping = useMemo(
+    () => resolveSchemaMapping<T>(schema),
+    [schema]
+  );
 
   const enableNesting = config?.enableNesting !== false;
   const maxDepth = config?.maxDepth ?? Infinity;
@@ -90,6 +95,16 @@ export function NestedComments<T = Record<string, unknown>>({
         formatDate={formatDate}
         sortBy={sortBy}
         onSortChange={onSortChange}
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+        highlightedCommentId={highlightedCommentId}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+        onLoadMore={onLoadMore}
+        onLoadReplies={onLoadReplies}
+        mentionUsers={mentionUsers}
+        onSearchMentions={onSearchMentions}
+        onMentionClick={onMentionClick}
         onSubmitComment={onSubmitComment}
         onEditComment={onEditComment}
         onDeleteComment={onDeleteComment}

@@ -1,15 +1,22 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import FormControl from '@mui/material/FormControl';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import SortRoundedIcon from '@mui/icons-material/SortRounded';
 import { useTheme } from '@mui/material/styles';
-import { CommentSortOption } from '../types';
+import { CommentSortOption, NormalizedComment } from '../types';
 import { useCommentContext } from '../context/CommentContext';
 import { CommentComposer } from './CommentComposer';
 import { CommentItem } from './CommentItem';
@@ -24,6 +31,11 @@ export const CommentList: React.FC = () => {
     renderers,
     sortBy,
     setSortBy,
+    searchQuery,
+    setSearchQuery,
+    hasMore,
+    isLoadingMore,
+    onLoadMore,
   } = useCommentContext();
 
   const theme = useTheme();
@@ -31,6 +43,31 @@ export const CommentList: React.FC = () => {
   const handleSortChange = (event: SelectChangeEvent<CommentSortOption>) => {
     setSortBy(event.target.value as CommentSortOption);
   };
+
+  // Filter comments when searchQuery is non-empty (preserving parent context for matching replies)
+  const visibleComments = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return comments;
+
+    function filterTree(nodes: NormalizedComment[]): NormalizedComment[] {
+      const result: NormalizedComment[] = [];
+      for (const node of nodes) {
+        const filteredReplies = node.replies ? filterTree(node.replies) : [];
+        const matchesSelf =
+          node.content.toLowerCase().includes(q) ||
+          node.author.name.toLowerCase().includes(q);
+        if (matchesSelf || filteredReplies.length > 0) {
+          result.push({
+            ...node,
+            replies: filteredReplies,
+          });
+        }
+      }
+      return result;
+    }
+
+    return filterTree(comments);
+  }, [comments, searchQuery]);
 
   // Calculate total comments
   const countComments = (list: typeof comments): number => {
@@ -100,57 +137,124 @@ export const CommentList: React.FC = () => {
           </Typography>
         </Box>
 
-        {/* Sort Control */}
-        {config.showSortControl && (
-          <FormControl size="small" sx={[styles.sortSelect] as any}>
-            <Select
-              value={sortBy}
-              onChange={handleSortChange}
-              displayEmpty
-              renderValue={(val) => (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <SortRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
-                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                    {val === 'newest'
-                      ? labels.sortNewest
-                      : val === 'oldest'
-                      ? labels.sortOldest
-                      : labels.sortPopular}
-                  </Typography>
-                </Box>
-              )}
-              sx={{
-                borderRadius: 2,
-                fontSize: '0.8rem',
-                '& .MuiSelect-select': {
-                  py: 0.5,
-                  pr: '28px !important',
+        {/* Controls: Search & Sort */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          {config.showSearchControl && (
+            <TextField
+              size="small"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={labels.searchPlaceholder}
+              className={classes.searchInput}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+                    </InputAdornment>
+                  ),
+                  endAdornment: searchQuery ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        sx={{ p: 0.25 }}
+                      >
+                        <CloseRoundedIcon sx={{ fontSize: 14 }} />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null,
                 },
               }}
-            >
-              <MenuItem value="newest" dense>
-                {labels.sortNewest}
-              </MenuItem>
-              <MenuItem value="oldest" dense>
-                {labels.sortOldest}
-              </MenuItem>
-              <MenuItem value="mostUpvoted" dense>
-                {labels.sortPopular}
-              </MenuItem>
-              <MenuItem value="mostReplies" dense>
-                Most replies
-              </MenuItem>
-            </Select>
-          </FormControl>
-        )}
+              sx={[
+                {
+                  width: { xs: 150, sm: 200 },
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 2,
+                    fontSize: '0.8rem',
+                  },
+                  '& .MuiOutlinedInput-input': {
+                    py: 0.6,
+                  },
+                },
+                styles.searchInput,
+              ] as any}
+            />
+          )}
+
+          {/* Sort Control */}
+          {config.showSortControl && (
+            <FormControl size="small" sx={[styles.sortSelect] as any}>
+              <Select
+                value={sortBy}
+                onChange={handleSortChange}
+                displayEmpty
+                renderValue={(val) => (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <SortRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+                    <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                      {val === 'newest'
+                        ? labels.sortNewest
+                        : val === 'oldest'
+                        ? labels.sortOldest
+                        : labels.sortPopular}
+                    </Typography>
+                  </Box>
+                )}
+                sx={{
+                  borderRadius: 2,
+                  fontSize: '0.8rem',
+                  '& .MuiSelect-select': {
+                    py: 0.5,
+                    pr: '28px !important',
+                  },
+                }}
+              >
+                <MenuItem value="newest" dense>
+                  {labels.sortNewest}
+                </MenuItem>
+                <MenuItem value="oldest" dense>
+                  {labels.sortOldest}
+                </MenuItem>
+                <MenuItem value="mostUpvoted" dense>
+                  {labels.sortPopular}
+                </MenuItem>
+                <MenuItem value="mostReplies" dense>
+                  Most replies
+                </MenuItem>
+              </Select>
+            </FormControl>
+          )}
+        </Box>
       </Box>
 
       {/* Top Composer */}
       {showTopComposer && <CommentComposer />}
 
       {/* Comment Items or Empty State */}
-      {comments.length === 0 ? (
-        renderers.emptyState ? (
+      {visibleComments.length === 0 ? (
+        searchQuery.trim() ? (
+          <Box
+            className={classes.emptyState}
+            sx={[
+              {
+                py: 4,
+                px: 2,
+                textAlign: 'center',
+                borderRadius: 3,
+                border: '1px dashed',
+                borderColor: 'divider',
+                my: 2,
+              },
+              styles.emptyState,
+            ] as any}
+          >
+            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+              {labels.noSearchResults}
+            </Typography>
+          </Box>
+        ) : renderers.emptyState ? (
           <>{renderers.emptyState()}</>
         ) : (
           <Box
@@ -182,9 +286,36 @@ export const CommentList: React.FC = () => {
         )
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          {comments.map((comment) => (
+          {visibleComments.map((comment) => (
             <CommentItem key={comment.id} comment={comment} />
           ))}
+
+          {/* Top-level Pagination: Load More Comments */}
+          {hasMore && onLoadMore && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+              <Button
+                variant="outlined"
+                size="small"
+                disabled={isLoadingMore}
+                onClick={() => onLoadMore()}
+                className={classes.loadMoreButton}
+                startIcon={
+                  isLoadingMore ? <CircularProgress size={14} color="inherit" /> : undefined
+                }
+                sx={[
+                  {
+                    textTransform: 'none',
+                    borderRadius: 2,
+                    fontWeight: 600,
+                    px: 2.5,
+                  },
+                  styles.loadMoreButton,
+                ] as any}
+              >
+                {isLoadingMore ? labels.loadingMore : labels.loadMoreComments}
+              </Button>
+            </Box>
+          )}
         </Box>
       )}
 
