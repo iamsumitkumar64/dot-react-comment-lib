@@ -2,7 +2,7 @@
   "name": "dot-react-comment-lib",
   "version": "1.0.2",
   "description": "High-performance, ultra-customizable nested threaded comments component library for React and Next.js built with MUI, React Hook Form, and Emoji Picker",
-  "homepage": "https://github.com/iamsumitkumar64/dot-react-comment-lib#readme",
+  "homepage": "https://dot-react-comment-lib.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/iamsumitkumar64/dot-react-comment-lib.git"
