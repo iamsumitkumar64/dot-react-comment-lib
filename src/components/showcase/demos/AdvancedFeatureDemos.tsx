@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -8,6 +8,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Paper from '@mui/material/Paper';
 import Switch from '@mui/material/Switch';
 import { NestedComments, useCommentTree } from '../../../lib';
+import { CodeBlock } from '../CodeBlock';
 import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './sampleData';
 
 export const PermissionsDemo: React.FC = () => {
@@ -18,6 +19,41 @@ export const PermissionsDemo: React.FC = () => {
     initialData: STANDARD_DEMO_COMMENTS.slice(0, 3),
     currentUser,
   });
+
+  const liveCode = useMemo(
+    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+
+// Active currentUser: ${currentUser.name} (${currentUser.role})
+const currentUser = ${JSON.stringify(currentUser, null, 2)};
+
+const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
+
+export function PermissionsExample() {
+  const { comments, addComment, editComment, deleteComment, pinComment } = useCommentTree({
+    initialData: initialComments,
+    currentUser,
+  });
+
+  return (
+    <NestedComments
+      comments={comments}
+      currentUser={currentUser}
+      permissions={{
+        canReply: (_, u) => u?.role !== 'Guest',
+        canReact: (_, u) => u?.role !== 'Guest',
+        canEdit: (c, u) => c.author.id === u?.id,
+        canDelete: (c, u) => u?.role === 'Admin' || c.author.id === u?.id,
+        canPin: (_, u) => u?.role === 'Admin',
+      }}
+      onSubmitComment={({ content, parentId }) => addComment(content, parentId, currentUser)}
+      onEditComment={({ id, content }) => editComment(id, content)}
+      onDeleteComment={({ id }) => deleteComment(id, true)}
+      onPinComment={({ id }) => pinComment(id)}
+    />
+  );
+}`,
+    [currentUser]
+  );
 
   return (
     <Box>
@@ -34,7 +70,7 @@ export const PermissionsDemo: React.FC = () => {
           </Button>
         ))}
       </Box>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={comments}
           currentUser={currentUser}
@@ -59,6 +95,11 @@ export const PermissionsDemo: React.FC = () => {
           }}
         />
       </Paper>
+      <CodeBlock
+        code={liveCode}
+        title="PermissionsRBAC.tsx (with data & live params)"
+        maxHeightClassName="max-h-[420px] overflow-y-auto"
+      />
     </Box>
   );
 };
@@ -69,6 +110,35 @@ export const SoftDeleteModerationDemo: React.FC = () => {
     initialData: STANDARD_DEMO_COMMENTS.slice(3, 5).concat(STANDARD_DEMO_COMMENTS.slice(0, 1)),
     currentUser: DEMO_USERS.admin,
   });
+
+  const liveCode = useMemo(
+    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+
+const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
+
+const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(3, 5), null, 2)};
+
+export function SoftDeleteExample() {
+  const { comments, deleteComment, pinComment } = useCommentTree({
+    initialData: initialComments,
+    currentUser,
+  });
+
+  return (
+    <NestedComments
+      comments={comments}
+      currentUser={currentUser}
+      config={{
+        softDeleteHandling: '${softDeleteHandling}',
+      }}
+      permissions={{ canPin: true, canDelete: true }}
+      onDeleteComment={({ id }) => deleteComment(id, ${softDeleteHandling === 'placeholder'})}
+      onPinComment={({ id }) => pinComment(id)}
+    />
+  );
+}`,
+    [softDeleteHandling]
+  );
 
   return (
     <Box>
@@ -85,7 +155,7 @@ export const SoftDeleteModerationDemo: React.FC = () => {
           </Button>
         ))}
       </Box>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={comments}
           currentUser={DEMO_USERS.admin}
@@ -99,12 +169,41 @@ export const SoftDeleteModerationDemo: React.FC = () => {
           }}
         />
       </Paper>
+      <CodeBlock
+        code={liveCode}
+        title="SoftDeleteConfig.tsx (with data & live params)"
+        maxHeightClassName="max-h-[420px] overflow-y-auto"
+      />
     </Box>
   );
 };
 
 export const SearchDeepLinkDemo: React.FC = () => {
   const [highlightedId, setHighlightedId] = useState<string | null>('103');
+
+  const liveCode = useMemo(
+    () => `import { NestedComments } from 'dot-react-comment-lib';
+
+const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
+
+const comments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
+
+export function SearchAndDeepLinkExample() {
+  return (
+    <NestedComments
+      comments={comments}
+      currentUser={currentUser}
+      highlightedCommentId={${highlightedId ? `'${highlightedId}'` : 'null'}}
+      config={{
+        showSearchControl: true,
+        defaultExpanded: false,
+        enableBasicFormatting: true,
+      }}
+    />
+  );
+}`,
+    [highlightedId]
+  );
 
   return (
     <Box>
@@ -134,7 +233,7 @@ export const SearchDeepLinkDemo: React.FC = () => {
           Clear highlight
         </Button>
       </Box>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={STANDARD_DEMO_COMMENTS}
           currentUser={DEMO_USERS.admin}
@@ -146,6 +245,11 @@ export const SearchDeepLinkDemo: React.FC = () => {
           }}
         />
       </Paper>
+      <CodeBlock
+        code={liveCode}
+        title="SearchAndDeepLink.tsx (with data & live params)"
+        maxHeightClassName="max-h-[420px] overflow-y-auto"
+      />
     </Box>
   );
 };
@@ -212,17 +316,43 @@ export const PaginationDemo: React.FC = () => {
     setExtraRepliesLoaded(true);
   };
 
+  const liveCode = `import { NestedComments } from 'dot-react-comment-lib';
+
+const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
+
+const comments = ${JSON.stringify(baseComments, null, 2)};
+
+export function PaginationExample({ handleLoadMore, handleLoadReplies }) {
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5 }}>
-      <NestedComments
-        comments={baseComments}
-        currentUser={DEMO_USERS.admin}
-        hasMore={extraCount < 2}
-        isLoadingMore={isLoadingMore}
-        onLoadMore={handleLoadMore}
-        onLoadReplies={handleLoadReplies}
+    <NestedComments
+      comments={comments}
+      currentUser={currentUser}
+      hasMore={${extraCount < 2}}
+      isLoadingMore={${isLoadingMore}}
+      onLoadMore={handleLoadMore}
+      onLoadReplies={handleLoadReplies}
+    />
+  );
+}`;
+
+  return (
+    <Box>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
+        <NestedComments
+          comments={baseComments}
+          currentUser={DEMO_USERS.admin}
+          hasMore={extraCount < 2}
+          isLoadingMore={isLoadingMore}
+          onLoadMore={handleLoadMore}
+          onLoadReplies={handleLoadReplies}
+        />
+      </Paper>
+      <CodeBlock
+        code={liveCode}
+        title="PaginationAndLazyReplies.tsx (with data & live params)"
+        maxHeightClassName="max-h-[420px] overflow-y-auto"
       />
-    </Paper>
+    </Box>
   );
 };
 
@@ -235,6 +365,38 @@ export const OptimisticTreeDemo: React.FC = () => {
     currentUser: DEMO_USERS.admin,
     onError: () => setErrorMsg('API failed — optimistic change was rolled back automatically!'),
   });
+
+  const liveCode = useMemo(
+    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+
+const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
+
+const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
+
+export function OptimisticRollbackExample() {
+  const { comments, addComment, runOptimistic } = useCommentTree({
+    initialData: initialComments,
+    currentUser,
+    onError: (err) => console.error('Rolled back:', err.message),
+  });
+
+  return (
+    <NestedComments
+      comments={comments}
+      currentUser={currentUser}
+      onSubmitComment={async ({ content, parentId }) => {
+        await runOptimistic(
+          () => addComment(content, parentId),
+          async () => {
+            ${simulateFailure ? "// Simulated failure triggers automatic rollback\n            throw new Error('Simulated 500');" : '// Persist to your API\n            await api.postComment({ content, parentId });'}
+          }
+        );
+      }}
+    />
+  );
+}`,
+    [simulateFailure]
+  );
 
   return (
     <Box>
@@ -249,7 +411,7 @@ export const OptimisticTreeDemo: React.FC = () => {
           {errorMsg}
         </Alert>
       )}
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={comments}
           currentUser={DEMO_USERS.admin}
@@ -265,6 +427,11 @@ export const OptimisticTreeDemo: React.FC = () => {
           }}
         />
       </Paper>
+      <CodeBlock
+        code={liveCode}
+        title="OptimisticRollback.tsx (with data & live params)"
+        maxHeightClassName="max-h-[420px] overflow-y-auto"
+      />
     </Box>
   );
 };
@@ -278,9 +445,49 @@ export const CustomStylesRenderersDemo: React.FC = () => {
     currentUser: DEMO_USERS.admin,
   });
 
+  const liveCode = useMemo(
+    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+
+const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
+
+const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
+
+export function CustomStylesExample() {
+  const { comments, addComment } = useCommentTree({
+    initialData: initialComments,
+    currentUser,
+  });
+
+  return (
+    <NestedComments
+      comments={comments}
+      currentUser={currentUser}
+      config={{ showAvatars: ${showAvatars}, avatarShape: 'rounded' }}
+      labels={{ title: 'Community Discussion', postButton: 'Publish' }}
+      styles={${
+        roundedBubble
+          ? `{
+        commentItem: {
+          p: 1.5,
+          borderRadius: 2.5,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.default',
+        },
+        composerSubmitButton: { borderRadius: 99 },
+      }`
+          : '{}'
+      }}
+      onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
+    />
+  );
+}`,
+    [showAvatars, roundedBubble]
+  );
+
   return (
     <Box>
-      <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2, display: 'flex', gap: 2 }}>
+      <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
         <FormControlLabel
           control={<Switch checked={showAvatars} onChange={(e) => setShowAvatars(e.target.checked)} size="small" />}
           label="showAvatars"
@@ -290,7 +497,7 @@ export const CustomStylesRenderersDemo: React.FC = () => {
           label="Bubble card styles"
         />
       </Paper>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={comments}
           currentUser={DEMO_USERS.admin}
@@ -315,6 +522,11 @@ export const CustomStylesRenderersDemo: React.FC = () => {
           }}
         />
       </Paper>
+      <CodeBlock
+        code={liveCode}
+        title="CustomStylesAndLabels.tsx (with data & live params)"
+        maxHeightClassName="max-h-[420px] overflow-y-auto"
+      />
     </Box>
   );
 };

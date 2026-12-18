@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { SiteThemeProvider } from "../components/showcase/SiteThemeProvider";
 import { ShowcaseShell } from "../components/showcase/ShowcaseShell";
+import { baseMetadata } from "./metadata";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,11 +11,7 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "dot-react-comment-lib | Universal Threaded Comments for React & Next.js",
-  description:
-    "High-performance, ultra-customizable nested threaded comments component library for React and Next.js with DB schema presets, @mentions, reactions, search, and pagination.",
-};
+export const metadata: Metadata = baseMetadata;
 
 const themeInitScript = `
 (function() {

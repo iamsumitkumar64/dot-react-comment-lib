@@ -70,6 +70,26 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
     enableBasicFormatting: true,
   };
 
+  const liveCodeExample = useMemo(() => {
+    const resolvedShowAvatars =
+      globalShowAvatars !== null ? globalShowAvatars : preset.config.showAvatars ?? true;
+    const hasOverride =
+      !globalEnableNesting || !globalEnableReactions || globalShowAvatars !== null;
+
+    if (!hasOverride) {
+      return preset.codeExample;
+    }
+
+    return `${preset.codeExample}
+
+// Active gallery overrides applied above:
+// config={{
+//   enableNesting: ${globalEnableNesting},
+//   enableReactions: ${globalEnableReactions},
+//   showAvatars: ${resolvedShowAvatars},
+// }}`;
+  }, [preset.codeExample, preset.config.showAvatars, globalEnableNesting, globalEnableReactions, globalShowAvatars]);
+
   return (
     <Paper
       variant="outlined"
@@ -176,7 +196,7 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
             </Box>
           </ThemeProvider>
         ) : (
-          <CodeBlock code={preset.codeExample} title={`${preset.id}.tsx`} />
+          <CodeBlock code={liveCodeExample} title={`${preset.id}.tsx`} />
         )}
       </Box>
     </Paper>

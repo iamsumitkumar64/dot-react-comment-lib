@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSiteTheme } from './SiteThemeProvider';
+import { BrandLogo } from './BrandLogo';
 
 export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
@@ -23,20 +24,18 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 no-underline text-inherit">
-            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-emerald-500 text-white flex items-center justify-center font-mono text-sm font-bold shadow-sm">
-              {'{}'}
-            </span>
+            <BrandLogo size={32} className="shrink-0 shadow-sm rounded-lg" />
             <span className="font-bold tracking-tight text-sm sm:text-base">
               dot-react-comment-lib
             </span>
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
-              v1.0.1
+              v1.0.2
             </span>
           </Link>
 
           {/* Navigation */}
-          <nav className="flex items-center gap-1 sm:gap-2">
-            <Link href="/" className={navLinkClass(pathname === '/')}>
+          <nav className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <Link href="/" className={`${navLinkClass(pathname === '/')} text-xs sm:text-sm px-2 sm:px-3`}>
               Directory
             </Link>
             <Link
@@ -45,12 +44,16 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
             >
               Docs
             </Link>
-            <Link href="/references" className={navLinkClass(pathname === '/references')}>
-              References (16)
+            <Link
+              href="/references"
+              className={`${navLinkClass(pathname === '/references')} text-xs sm:text-sm px-2 sm:px-3`}
+            >
+              <span className="sm:hidden">Themes</span>
+              <span className="hidden sm:inline">References (16)</span>
             </Link>
             <Link
               href="/playground"
-              className="ml-1 px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
+              className="ml-0.5 sm:ml-1 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
             >
               Playground
             </Link>
@@ -93,7 +96,10 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-16 py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <div className="font-bold text-sm">dot-react-comment-lib</div>
+            <div className="flex items-center gap-2">
+              <BrandLogo size={22} />
+              <div className="font-bold text-sm">dot-react-comment-lib</div>
+            </div>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               MIT Licensed · Nested threaded comments for React 18/19 &amp; Next.js App Router.
             </p>

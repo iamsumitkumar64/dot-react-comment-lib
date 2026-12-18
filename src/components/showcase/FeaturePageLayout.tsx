@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { FEATURE_CATEGORIES, FEATURES, getFeatureBySlug } from '../../data/features';
 import { CATEGORY_EMOJI } from './FeatureCard';
 import { CodeBlock } from './CodeBlock';
@@ -14,6 +15,7 @@ export interface FeaturePageLayoutProps {
 }
 
 export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, children }) => {
+  const router = useRouter();
   const [copiedImport, setCopiedImport] = useState(false);
 
   const feature = getFeatureBySlug(slug);
@@ -74,6 +76,27 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
 
         {/* Main Content */}
         <div className="min-w-0 space-y-8">
+          {/* Mobile Feature Switcher */}
+          <div className="lg:hidden">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+              Jump to Feature ({FEATURES.length})
+            </label>
+            <select
+              aria-label="Jump to feature documentation"
+              value={slug}
+              onChange={(e) => {
+                router.push(`/features/${e.target.value}`);
+              }}
+              className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)]"
+            >
+              {FEATURES.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.category} — {item.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Breadcrumb & Header */}
           <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-3">
