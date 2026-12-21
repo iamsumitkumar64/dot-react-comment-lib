@@ -60,20 +60,41 @@ export const DemoMuiTheme: React.FC<{ children: React.ReactNode }> = ({ children
       createTheme({
         palette: {
           mode,
-          primary: { main: mode === 'dark' ? '#818CF8' : '#4F46E5' },
-          secondary: { main: mode === 'dark' ? '#34D399' : '#059669' },
-          background: {
-            paper: mode === 'dark' ? '#111113' : '#FFFFFF',
-            default: mode === 'dark' ? '#09090B' : '#FAFAFA',
+          primary: {
+            main: mode === 'dark' ? '#109675' : '#0A544E',
+            light: mode === 'dark' ? '#24B3A2' : '#0D6B62',
+            dark: mode === 'dark' ? '#0D7C60' : '#05332F',
+            contrastText: '#F8FAFC',
           },
-          divider: mode === 'dark' ? '#27272A' : '#E4E4E7',
+          secondary: {
+            main: mode === 'dark' ? '#24B3A2' : '#0D6B62',
+          },
+          background: {
+            paper: mode === 'dark' ? '#292F3E' : '#FCFBF8',
+            default: mode === 'dark' ? '#202430' : '#F4F1EA',
+          },
+          divider: mode === 'dark' ? '#3B4357' : '#DDD8CE',
           text: {
-            primary: mode === 'dark' ? '#FAFAFA' : '#09090B',
-            secondary: mode === 'dark' ? '#A1A1AA' : '#52525B',
+            primary: mode === 'dark' ? '#F1F5F9' : '#1F242D',
+            secondary: mode === 'dark' ? '#CBD5E1' : '#4B5563',
           },
         },
         typography: {
           fontFamily: 'inherit',
+        },
+        components: {
+          MuiButton: {
+            styleOverrides: {
+              contained: {
+                '&.Mui-disabled': {
+                  backgroundColor:
+                    mode === 'dark' ? 'rgba(241, 245, 249, 0.14)' : 'rgba(10, 84, 78, 0.14)',
+                  color:
+                    mode === 'dark' ? 'rgba(241, 245, 249, 0.55)' : 'rgba(10, 84, 78, 0.58)',
+                },
+              },
+            },
+          },
         },
       }),
     [mode]

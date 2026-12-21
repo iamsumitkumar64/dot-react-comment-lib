@@ -71,12 +71,19 @@ export function CommentsSection() {
   );
 }`;
 
+export interface NpmDownloadStats {
+  monthly: number | null;
+  total: number | null;
+}
+
 export interface HomeDirectoryClientProps {
   features?: FeatureDefinition[];
+  npmStats?: NpmDownloadStats;
 }
 
 export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
   features = FEATURES,
+  npmStats,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -89,7 +96,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
   const query = searchParams.get('q') || '';
 
   const { comments, addComment, reactToComment } = useCommentTree({
-    initialData: STANDARD_DEMO_COMMENTS.slice(0, 3),
+    initialData: STANDARD_DEMO_COMMENTS.slice(0, 2),
     currentUser: DEMO_USERS.admin,
   });
 
@@ -141,16 +148,33 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
               'radial-gradient(ellipse 70% 50% at 50% -10%, var(--accent-soft), transparent)',
           }}
         />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-10 items-center">
             {/* Left Copy & CTAs */}
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--accent)] mb-4">
-                <span>⚡ v1.0.2</span>
-                <span className="text-[var(--text-secondary)]">· React 18/19 · Next.js App Router</span>
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--accent)]">
+                  <span>⚡ v1.0.2</span>
+                  <span className="text-[var(--text-secondary)]">· React 18/19 · Next.js App Router</span>
+                </div>
+                {npmStats && (npmStats.total !== null || npmStats.monthly !== null) && (
+                  <a
+                    href="https://www.npmjs.com/package/dot-react-comment-lib"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--accent-border)] bg-[var(--emerald-soft)] text-xs font-semibold text-[var(--accent)] hover:opacity-90 transition-opacity no-underline"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-[var(--emerald)] animate-pulse" aria-hidden="true" />
+                    <span>
+                      {npmStats.total !== null ? `${npmStats.total.toLocaleString()} downloads` : ''}
+                      {npmStats.total !== null && npmStats.monthly !== null ? ' · ' : ''}
+                      {npmStats.monthly !== null ? `${npmStats.monthly.toLocaleString()}/mo` : ''}
+                    </span>
+                  </a>
+                )}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] mb-4">
+              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] mb-4">
                 Threaded Comments,{' '}
                 <span className="text-[var(--accent)]">Built for Any Schema.</span>
               </h1>
@@ -197,7 +221,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
             </div>
 
             {/* Right Above-the-Fold Live Interactive Preview + Code Toggle */}
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 shadow-sm">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)] gap-2">
                 <span className="text-xs font-mono font-semibold text-[var(--text-secondary)]">
                   {heroView === 'preview' ? 'LIVE PREVIEW · <NestedComments />' : 'EXACT CODE · <NestedComments />'}
@@ -263,7 +287,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight">Feature Directory</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Feature Directory</h2>
             <p className="text-sm text-[var(--text-secondary)] mt-1">
               Every module has a dedicated route with use-cases, live studio, exact preference code, and edge cases.
             </p>
@@ -274,19 +298,24 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
         </div>
 
         {/* Search & Filters Bar */}
-        <div className="p-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] mb-6 space-y-3">
+        <div className="p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] mb-6 space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <input
+              id="feature-search"
+              name="featureSearch"
               type="text"
               value={query}
               onChange={(e) => updateParams({ q: e.target.value || null })}
               placeholder="Search features, props, or DB presets (e.g. mentions, typeorm, maxDepth)..."
-              className="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent)]"
+              className="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             />
             <select
+              id="feature-level"
+              name="featureLevel"
+              aria-label="Filter by integration level"
               value={selectedLevel}
               onChange={(e) => updateParams({ level: e.target.value })}
-              className="px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
+              className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             >
               <option value="All">All Levels</option>
               {INTEGRATION_LEVELS.map((lvl) => (

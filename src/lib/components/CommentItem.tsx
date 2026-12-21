@@ -359,15 +359,15 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({ comment }) => {
                     py: 0.2,
                     px: 0.75,
                     borderRadius: 1.5,
-                    bgcolor:
-                      theme.palette.mode === 'dark'
-                        ? 'rgba(144, 202, 249, 0.08)'
-                        : 'rgba(25, 118, 210, 0.06)',
+                    bgcolor: alpha(
+                      theme.palette.primary.main,
+                      theme.palette.mode === 'dark' ? 0.14 : 0.08
+                    ),
                     '&:hover': {
-                      bgcolor:
-                        theme.palette.mode === 'dark'
-                          ? 'rgba(144, 202, 249, 0.16)'
-                          : 'rgba(25, 118, 210, 0.12)',
+                      bgcolor: alpha(
+                        theme.palette.primary.main,
+                        theme.palette.mode === 'dark' ? 0.22 : 0.14
+                      ),
                     },
                   },
                   styles.collapseButton,

@@ -7,7 +7,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
 import Tooltip from '@mui/material/Tooltip';
-import { useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import AddReactionOutlinedIcon from '@mui/icons-material/AddReactionOutlined';
 import { NormalizedComment } from '../types';
 import { useCommentContext } from '../context/CommentContext';
@@ -96,19 +96,20 @@ const EmojiReactionPickerComponent: React.FC<EmojiReactionPickerProps> = ({ comm
                   border: '1px solid',
                   borderColor: hasReacted ? 'primary.main' : 'divider',
                   bgcolor: hasReacted
-                    ? theme.palette.mode === 'dark'
-                      ? 'rgba(144, 202, 249, 0.15)'
-                      : 'rgba(25, 118, 210, 0.08)'
+                    ? alpha(
+                        theme.palette.primary.main,
+                        theme.palette.mode === 'dark' ? 0.2 : 0.1
+                      )
                     : 'background.paper',
                   color: hasReacted ? 'primary.main' : 'text.secondary',
                   transition: 'all 0.15s ease-in-out',
                   '&:hover': canReact
                     ? {
                         borderColor: 'primary.main',
-                        bgcolor:
-                          theme.palette.mode === 'dark'
-                            ? 'rgba(144, 202, 249, 0.25)'
-                            : 'rgba(25, 118, 210, 0.15)',
+                        bgcolor: alpha(
+                          theme.palette.primary.main,
+                          theme.palette.mode === 'dark' ? 0.28 : 0.16
+                        ),
                       }
                     : undefined,
                 },
@@ -134,7 +135,7 @@ const EmojiReactionPickerComponent: React.FC<EmojiReactionPickerProps> = ({ comm
                   color: 'text.secondary',
                   border: '1px dashed',
                   borderColor: 'divider',
-                  opacity: reactions.length > 0 ? 0.8 : 0.6,
+                  opacity: reactions.length > 0 ? 0.92 : 0.82,
                   '&:hover': {
                     opacity: 1,
                     borderColor: 'primary.main',

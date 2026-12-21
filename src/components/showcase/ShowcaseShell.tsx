@@ -20,12 +20,12 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Sticky Glassmorphic Header */}
-      <header className="sticky top-0 z-50 h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-50 h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-[var(--shadow-card)]">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 no-underline text-inherit">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 no-underline text-inherit">
             <BrandLogo size={32} className="shrink-0 shadow-sm rounded-lg" />
-            <span className="font-bold tracking-tight text-sm sm:text-base">
+            <span className="font-bold tracking-tight text-xs sm:text-base whitespace-nowrap truncate">
               dot-react-comment-lib
             </span>
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">

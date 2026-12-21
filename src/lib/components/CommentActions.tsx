@@ -186,7 +186,7 @@ const CommentActionsComponent: React.FC<CommentActionsProps> = ({ comment }) => 
                 {
                   p: 0.5,
                   color: 'text.secondary',
-                  opacity: 0.7,
+                  opacity: 0.9,
                   '&:hover': { opacity: 1, color: 'text.primary', bgcolor: 'action.hover' },
                 },
                 styles.moreMenuButton,

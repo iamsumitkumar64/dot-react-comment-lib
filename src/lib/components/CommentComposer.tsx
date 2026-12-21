@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useCallback, useEffect, Suspense, lazy } from 'react';
+import React, { useId, useRef, useState, useCallback, useEffect, Suspense, lazy } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -12,7 +12,7 @@ import Popover from '@mui/material/Popover';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import SentimentSatisfiedAltOutlinedIcon from '@mui/icons-material/SentimentSatisfiedAltOutlined';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
@@ -63,6 +63,7 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
   const mentionUsers = rawMentionUsers ?? EMPTY_MENTION_USERS;
 
   const theme = useTheme();
+  const inputId = useId();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<HTMLButtonElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -309,10 +310,10 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
             transition: 'border-color 0.2s, box-shadow 0.2s',
             '&:focus-within': {
               borderColor: errors.content ? 'error.main' : 'primary.main',
-              boxShadow:
-                theme.palette.mode === 'dark'
-                  ? '0 0 0 2px rgba(144, 202, 249, 0.2)'
-                  : '0 0 0 2px rgba(25, 118, 210, 0.15)',
+              boxShadow: `0 0 0 2px ${alpha(
+                theme.palette.primary.main,
+                theme.palette.mode === 'dark' ? 0.28 : 0.16
+              )}`,
             },
           },
           styles.composerInput,
@@ -349,6 +350,7 @@ const CommentComposerComponent: React.FC<CommentComposerProps> = ({
           render={({ field }) => (
             <TextField
               {...field}
+              id={inputId}
               inputRef={(el) => {
                 textareaRef.current = el;
                 field.ref(el);

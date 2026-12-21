@@ -1,8 +1,10 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { FEATURES } from '../data/features';
-import { HomeDirectoryClient } from '../components/showcase/HomeDirectoryClient';
+import { HomeDirectoryClient, NpmDownloadStats } from '../components/showcase/HomeDirectoryClient';
 import { createRouteMetadata } from './metadata';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = createRouteMetadata({
   title: 'Feature Directory & Quick Start',
@@ -11,7 +13,35 @@ export const metadata: Metadata = createRouteMetadata({
   path: '/',
 });
 
-export default function HomePage() {
+async function fetchNpmStats(): Promise<NpmDownloadStats> {
+  const pkg = 'dot-react-comment-lib';
+  const today = new Date().toISOString().slice(0, 10);
+
+  const fetchCount = async (url: string): Promise<number | null> => {
+    try {
+      const res = await fetch(url, {
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as { downloads?: number };
+      return typeof data.downloads === 'number' ? data.downloads : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const [monthly, total] = await Promise.all([
+    fetchCount(`https://api.npmjs.org/downloads/point/last-month/${pkg}`),
+    fetchCount(`https://api.npmjs.org/downloads/point/2024-01-01:${today}/${pkg}`),
+  ]);
+
+  return { monthly, total };
+}
+
+export default async function HomePage() {
+  const npmStats = await fetchNpmStats();
+
   return (
     <Suspense
       fallback={
@@ -20,7 +50,7 @@ export default function HomePage() {
         </div>
       }
     >
-      <HomeDirectoryClient features={FEATURES} />
+      <HomeDirectoryClient features={FEATURES} npmStats={npmStats} />
     </Suspense>
   );
 }

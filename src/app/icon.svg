@@ -1,14 +1,14 @@
 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="logo-grad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5" />
-      <stop offset="100%" stop-color="#10B981" />
+      <stop offset="0%" stop-color="#0A544E" />
+      <stop offset="100%" stop-color="#109675" />
     </linearGradient>
   </defs>
   <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#logo-grad)" />
   <rect x="9" y="9" width="22" height="9" rx="3" fill="white" fill-opacity="0.96" />
-  <circle cx="13.5" cy="13.5" r="1.75" fill="#4F46E5" />
-  <rect x="17.5" y="12.25" width="10" height="2.5" rx="1.25" fill="#4F46E5" fill-opacity="0.7" />
+  <circle cx="13.5" cy="13.5" r="1.75" fill="#0A544E" />
+  <rect x="17.5" y="12.25" width="10" height="2.5" rx="1.25" fill="#0A544E" fill-opacity="0.72" />
   <path d="M13.5 18V25.5C13.5 26.6046 14.3954 27.5 15.5 27.5H18" stroke="white" stroke-opacity="0.9" stroke-width="2.2" stroke-linecap="round" />
   <rect x="18" y="23" width="13" height="8.5" rx="3" fill="white" fill-opacity="0.92" />
   <circle cx="22" cy="27.25" r="1.5" fill="#10B981" />

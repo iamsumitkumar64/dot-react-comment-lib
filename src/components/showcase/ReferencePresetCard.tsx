@@ -22,6 +22,110 @@ export interface ReferencePresetCardProps {
   globalEnableReactions: boolean;
 }
 
+function toPascalCase(id: string): string {
+  return id
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+}
+
+function indentBlock(json: string, spaces: number): string {
+  const pad = ' '.repeat(spaces);
+  return json
+    .split('\n')
+    .map((line, i) => (i === 0 ? line : `${pad}${line}`))
+    .join('\n');
+}
+
+function buildFullPresetCode(
+  preset: ReferencePreset,
+  mergedConfig: Record<string, unknown>,
+  hasOverride: boolean
+): string {
+  const componentName = `${toPascalCase(preset.id)}Comments`;
+  const paletteObj: Record<string, unknown> = {
+    mode: preset.muiMode,
+    primary: { main: preset.primaryColor },
+    background: {
+      paper: preset.paperBg,
+      default: preset.paperBg,
+    },
+  };
+  if (preset.textColor) {
+    paletteObj.text = { primary: preset.textColor };
+  }
+
+  const labelsProp = preset.labels
+    ? `\n          labels={${indentBlock(JSON.stringify(preset.labels, null, 2), 10)}}`
+    : '';
+
+  const overrideNote = hasOverride
+    ? ' // Includes active gallery overrides'
+    : '';
+
+  return `// ${preset.name} (${preset.group})
+// ${preset.description}
+import React from 'react';
+import Box from '@mui/material/Box';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+
+// 1. Scoped MUI theme controlling mode, primary accent, and surface colors
+const scopedTheme = createTheme({
+  palette: ${indentBlock(JSON.stringify(paletteObj, null, 2), 2)},
+  typography: {
+    fontFamily: 'inherit',
+  },
+});
+
+// 2. Sample current user & initial threaded comments
+const currentUser = {
+  id: 'u1',
+  name: 'Aarav Sharma',
+  role: 'Admin',
+  avatar: 'https://i.pravatar.cc/150?img=11',
+};
+
+const initialComments = [
+  {
+    id: '101',
+    parentId: null,
+    content: 'Check **${preset.name}** styling with @mentions and https://dot-react-comment-lib.vercel.app',
+    createdAt: '2025-02-14T10:30:00.000Z',
+    author: currentUser,
+    isPinned: true,
+    reactions: [{ emoji: '👍', count: 4, userIds: ['u2', 'u3'] }],
+  },
+];
+
+export function ${componentName}() {
+  // 3. Optimistic comment tree state (add, reply, react)
+  const { comments, addComment, reactToComment } = useCommentTree({
+    initialData: initialComments,
+    currentUser,
+  });
+
+  return (
+    <ThemeProvider theme={scopedTheme}>
+      {/* 4. Outer container styling */}
+      <Box sx={${indentBlock(JSON.stringify(preset.wrapperSx, null, 2), 6)}}>
+        <NestedComments
+          comments={comments}
+          currentUser={currentUser}
+          // 5. Feature & layout configuration${overrideNote}
+          config={${indentBlock(JSON.stringify(mergedConfig, null, 2), 10)}}
+          // 6. Slot-level sx overrides for this preset
+          styles={${indentBlock(JSON.stringify(preset.styles, null, 2), 10)}}${labelsProp}
+          onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
+          onReactComment={({ id, emoji }) => reactToComment(id, emoji)}
+        />
+      </Box>
+    </ThemeProvider>
+  );
+}`;
+}
+
 export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
   preset,
   globalEnableNesting,
@@ -60,35 +164,24 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
     [preset]
   );
 
-  const mergedConfig = {
-    ...preset.config,
-    enableNesting: globalEnableNesting,
-    enableReactions: globalEnableReactions,
-    showAvatars: globalShowAvatars !== null ? globalShowAvatars : preset.config.showAvatars ?? true,
-    showSortControl: false,
-    linkifyUrls: true,
-    enableBasicFormatting: true,
-  };
+  const mergedConfig = useMemo(
+    () => ({
+      ...preset.config,
+      enableNesting: globalEnableNesting,
+      enableReactions: globalEnableReactions,
+      showAvatars: globalShowAvatars !== null ? globalShowAvatars : preset.config.showAvatars ?? true,
+      showSortControl: false,
+      linkifyUrls: true,
+      enableBasicFormatting: true,
+    }),
+    [preset.config, globalEnableNesting, globalEnableReactions, globalShowAvatars]
+  );
 
   const liveCodeExample = useMemo(() => {
-    const resolvedShowAvatars =
-      globalShowAvatars !== null ? globalShowAvatars : preset.config.showAvatars ?? true;
     const hasOverride =
       !globalEnableNesting || !globalEnableReactions || globalShowAvatars !== null;
-
-    if (!hasOverride) {
-      return preset.codeExample;
-    }
-
-    return `${preset.codeExample}
-
-// Active gallery overrides applied above:
-// config={{
-//   enableNesting: ${globalEnableNesting},
-//   enableReactions: ${globalEnableReactions},
-//   showAvatars: ${resolvedShowAvatars},
-// }}`;
-  }, [preset.codeExample, preset.config.showAvatars, globalEnableNesting, globalEnableReactions, globalShowAvatars]);
+    return buildFullPresetCode(preset, mergedConfig, hasOverride);
+  }, [preset, mergedConfig, globalEnableNesting, globalEnableReactions, globalShowAvatars]);
 
   return (
     <Paper
@@ -196,7 +289,11 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
             </Box>
           </ThemeProvider>
         ) : (
-          <CodeBlock code={liveCodeExample} title={`${preset.id}.tsx`} />
+          <CodeBlock
+            code={liveCodeExample}
+            title={`${preset.id}.tsx (full explanatory recipe)`}
+            maxHeightClassName="max-h-[440px] overflow-y-auto"
+          />
         )}
       </Box>
     </Paper>

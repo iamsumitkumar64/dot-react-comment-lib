@@ -13,11 +13,32 @@ export const CATEGORY_EMOJI: Record<FeatureCategory, string> = {
   'Styling & Renderers': '🎨',
 };
 
+function renderInlineCode(text: string): React.ReactNode {
+  const parts = text.split(/(``[^`]+``|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    const isDouble = part.startsWith('``') && part.endsWith('``') && part.length > 4;
+    const isSingle = !isDouble && part.startsWith('`') && part.endsWith('`') && part.length > 2;
+    if (isDouble || isSingle) {
+      const inner = (isDouble ? part.slice(2, -2) : part.slice(1, -1)).trim();
+      if (!inner) return null;
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 mx-0.5 rounded-md text-[12px] font-mono bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)]"
+        >
+          {inner}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export const FeatureCard: React.FC<{ feature: FeatureDefinition }> = ({ feature }) => {
   return (
     <Link
       href={`/features/${feature.slug}`}
-      className="group flex flex-col justify-between p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:shadow-lg transition-all duration-150 no-underline text-inherit"
+      className="group flex flex-col justify-between p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] hover:border-[var(--accent)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-150 no-underline text-inherit"
     >
       <div>
         <div className="flex items-center justify-between gap-3 mb-3.5">
@@ -38,7 +59,7 @@ export const FeatureCard: React.FC<{ feature: FeatureDefinition }> = ({ feature 
           {feature.title}
         </h3>
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-4">
-          {feature.summary}
+          {renderInlineCode(feature.summary)}
         </p>
 
         <div className="flex flex-wrap gap-1.5 mb-4">

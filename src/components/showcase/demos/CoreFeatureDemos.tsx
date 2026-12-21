@@ -254,19 +254,19 @@ export function CommentsFromDB() {
           Column Mapping for <code>schema=&quot;{preset}&quot;</code>
         </Typography>
         <Box sx={{ overflowX: 'auto' }}>
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                <th className="py-2 pr-3 font-semibold">DB Column / Raw Field</th>
-                <th className="py-2 pr-3 font-semibold">Normalized CommentData Prop</th>
+                <th className="py-2 pr-2 sm:pr-3 font-semibold">DB Column / Raw Field</th>
+                <th className="py-2 pr-2 sm:pr-3 font-semibold">Normalized CommentData Prop</th>
                 <th className="py-2 font-semibold">Notes</th>
               </tr>
             </thead>
             <tbody>
               {SCHEMA_FIELD_MAPPING[preset].map((row) => (
                 <tr key={row.dbField} className="border-b border-[var(--border-subtle)] last:border-b-0">
-                  <td className="py-2 pr-3 font-mono font-semibold text-[var(--accent)]">{row.dbField}</td>
-                  <td className="py-2 pr-3 font-mono">{row.commentProp}</td>
+                  <td className="py-2 pr-2 sm:pr-3 font-mono font-semibold text-[var(--accent)]">{row.dbField}</td>
+                  <td className="py-2 pr-2 sm:pr-3 font-mono">{row.commentProp}</td>
                   <td className="py-2 text-[var(--text-secondary)]">{row.notes}</td>
                 </tr>
               ))}

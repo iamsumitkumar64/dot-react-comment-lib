@@ -17,7 +17,7 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #4F46E5 0%, #10B981 100%)',
+          background: 'linear-gradient(135deg, #0A544E 0%, #109675 100%)',
           borderRadius: 38,
         }}
       >
@@ -39,8 +39,8 @@ export default function AppleIcon() {
               padding: '14px 16px',
             }}
           >
-            <div style={{ width: 16, height: 16, borderRadius: 999, background: '#4F46E5' }} />
-            <div style={{ width: 58, height: 10, borderRadius: 999, background: 'rgba(79,70,229,0.7)' }} />
+            <div style={{ width: 16, height: 16, borderRadius: 999, background: '#0A544E' }} />
+            <div style={{ width: 58, height: 10, borderRadius: 999, background: 'rgba(10,84,78,0.72)' }} />
           </div>
           <div
             style={{

@@ -24,15 +24,15 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 32, className = '' 
     >
       <defs>
         <linearGradient id={gradId} x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4F46E5" />
-          <stop offset="100%" stopColor="#10B981" />
+          <stop offset="0%" stopColor="#0A544E" />
+          <stop offset="100%" stopColor="#109675" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="36" height="36" rx="10" fill={`url(#${gradId})`} />
       {/* Parent comment bubble */}
       <rect x="9" y="9" width="22" height="9" rx="3" fill="white" fillOpacity="0.96" />
-      <circle cx="13.5" cy="13.5" r="1.75" fill="#4F46E5" />
-      <rect x="17.5" y="12.25" width="10" height="2.5" rx="1.25" fill="#4F46E5" fillOpacity="0.7" />
+      <circle cx="13.5" cy="13.5" r="1.75" fill="#0A544E" />
+      <rect x="17.5" y="12.25" width="10" height="2.5" rx="1.25" fill="#0A544E" fillOpacity="0.72" />
       {/* Thread connector line */}
       <path
         d="M13.5 18V25.5C13.5 26.6046 14.3954 27.5 15.5 27.5H18"

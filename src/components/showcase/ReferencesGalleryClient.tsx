@@ -50,7 +50,7 @@ export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = (
         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] mb-3">
           16 Experimental, Robotic, Professional &amp; Unrealistic Presets
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
           UI Reference &amp; Theme Gallery
         </h1>
         <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
@@ -60,7 +60,7 @@ export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = (
           </code>{' '}
           component customized via <code className="font-mono text-xs">styles</code>,{' '}
           <code className="font-mono text-xs">config</code>, <code className="font-mono text-xs">labels</code>, and
-          scoped MUI themes. Toggle <strong>Live</strong> vs. <strong>Code</strong> on any card to copy the exact recipe (including your global overrides).
+          scoped MUI themes. Toggle <strong>Live</strong> vs. <strong>Code</strong> on any card to inspect and copy the full explanatory TSX recipe — including imports, <code className="font-mono text-xs">createTheme</code>, sample data, <code className="font-mono text-xs">useCommentTree</code>, and your active gallery overrides.
         </p>
       </div>
 
@@ -68,11 +68,13 @@ export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = (
       <div className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] mb-8 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <input
+            id="reference-search"
+            name="referenceSearch"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search presets (e.g. Robotic, Glass, Brutalist, Terminal, Legal)..."
-            className="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent)]"
+            className="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
           />
 
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
