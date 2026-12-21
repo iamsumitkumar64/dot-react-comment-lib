@@ -4,6 +4,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { SiteThemeProvider } from "../components/showcase/SiteThemeProvider";
 import { ShowcaseShell } from "../components/showcase/ShowcaseShell";
 import { baseMetadata } from "./metadata";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,6 +40,7 @@ export default function RootLayout({
             <ShowcaseShell>{children}</ShowcaseShell>
           </SiteThemeProvider>
         </AppRouterCacheProvider>
+        <Analytics />
       </body>
     </html>
   );
