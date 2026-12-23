@@ -3,29 +3,44 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FEATURE_CATEGORIES, FEATURES, getFeatureBySlug } from '../../data/features';
+import {
+  getDocsBasePath,
+  getFeatureForVersion,
+  getVersionBundle,
+  LATEST_VERSION,
+} from '../../data/versions';
 import { CATEGORY_EMOJI } from './FeatureCard';
 import { CodeBlock } from './CodeBlock';
 import { EdgeCaseList } from './EdgeCaseList';
 import { DemoMuiTheme } from './SiteThemeProvider';
+import { VersionBanner } from './VersionBanner';
+import { StyledSelect } from './StyledSelect';
 
 export interface FeaturePageLayoutProps {
   slug: string;
+  version?: string;
   children: React.ReactNode;
 }
 
-export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, children }) => {
+export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
+  slug,
+  version = LATEST_VERSION,
+  children,
+}) => {
   const router = useRouter();
   const [copiedImport, setCopiedImport] = useState(false);
 
-  const feature = getFeatureBySlug(slug);
+  const bundle = getVersionBundle(version);
+  const basePath = getDocsBasePath(bundle.meta.version);
+  const features = bundle.features;
+  const feature = getFeatureForVersion(bundle.meta.version, slug);
   if (!feature) {
     return null;
   }
 
-  const idx = FEATURES.findIndex((f) => f.slug === slug);
-  const prevFeature = idx > 0 ? FEATURES[idx - 1] : undefined;
-  const nextFeature = idx < FEATURES.length - 1 ? FEATURES[idx + 1] : undefined;
+  const idx = features.findIndex((f) => f.slug === slug);
+  const prevFeature = idx > 0 ? features[idx - 1] : undefined;
+  const nextFeature = idx < features.length - 1 ? features[idx + 1] : undefined;
 
   const handleCopyImport = () => {
     navigator.clipboard.writeText(`import { NestedComments } from 'dot-react-comment-lib';`);
@@ -38,12 +53,15 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
       <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start">
         {/* Left Sticky Docs Sidebar */}
         <aside className="hidden lg:block sticky top-24 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] max-h-[calc(100vh-7rem)] overflow-y-auto">
-          <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3 px-2">
-            All Features ({FEATURES.length})
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3 px-2">
+            <span>All Features ({features.length})</span>
+            <span className="font-mono text-[10px] text-[var(--accent)]">
+              {bundle.meta.shortLabel}
+            </span>
           </div>
           <div className="space-y-4">
-            {FEATURE_CATEGORIES.map((category) => {
-              const items = FEATURES.filter((f) => f.category === category);
+            {bundle.featureCategories.map((category) => {
+              const items = features.filter((f) => f.category === category);
               return (
                 <div key={category}>
                   <div className="text-[11px] font-semibold text-[var(--text-secondary)] px-2 mb-1 flex items-center gap-1.5">
@@ -56,7 +74,7 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
                       return (
                         <Link
                           key={item.slug}
-                          href={`/features/${item.slug}`}
+                          href={`${basePath}/features/${item.slug}`}
                           className={`block px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors no-underline ${
                             active
                               ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
@@ -76,25 +94,23 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
 
         {/* Main Content */}
         <div className="min-w-0 space-y-8">
+          <VersionBanner version={bundle.meta.version} latestHref={`/features/${slug}`} />
+
           {/* Mobile Feature Switcher */}
           <div className="lg:hidden">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-              Jump to Feature ({FEATURES.length})
+              Jump to Feature ({features.length}) · {bundle.meta.shortLabel}
             </label>
-            <select
-              aria-label="Jump to feature documentation"
+            <StyledSelect
+              ariaLabel="Jump to feature documentation"
               value={slug}
-              onChange={(e) => {
-                router.push(`/features/${e.target.value}`);
-              }}
-              className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)]"
-            >
-              {FEATURES.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.category} — {item.title}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => router.push(`${basePath}/features/${val}`)}
+              options={features.map((item) => ({
+                value: item.slug,
+                label: item.title,
+                badge: item.category,
+              }))}
+            />
           </div>
 
           {/* Breadcrumb & Header */}
@@ -141,7 +157,7 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
                   {copiedImport ? '✓ Copied Import' : 'Copy Import'}
                 </button>
                 <Link
-                  href="/playground"
+                  href={`${basePath}/playground`}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 no-underline"
                 >
                   Playground
@@ -153,8 +169,8 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
           {/* 1. Use-Cases & Key Props */}
           <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-4">
             <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <h2 className="text-base font-bold mb-3">1. When to Use This</h2>
-              <ul className="space-y-2.5 m-0 p-0 list-none">
+              <h2 className="text-base font-bold mb-3">Why &amp; When to Use</h2>
+              <ul className="space-y-2 m-0 p-0 list-none">
                 {feature.useCases.map((uc, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)] leading-relaxed">
                     <span className="text-[var(--accent)] font-bold mt-0.5">•</span>
@@ -165,11 +181,8 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
             </div>
 
             <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <h2 className="text-base font-bold mb-2">Key Props &amp; API</h2>
-              <p className="text-xs text-[var(--text-secondary)] mb-3">
-                Primary props and helpers used in this module:
-              </p>
-              <div className="flex flex-wrap gap-1.5">
+              <h2 className="text-base font-bold mb-2">Main Props</h2>
+              <div className="flex flex-wrap gap-1.5 mt-3">
                 {feature.propsUsed.map((prop) => (
                   <code
                     key={prop}
@@ -182,23 +195,23 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
             </div>
           </div>
 
-          {/* 2. Live Interactive Studio (Isolated MUI ThemeProvider) */}
+          {/* 2. Live Interactive Studio */}
           <section>
-            <h2 className="text-base font-bold mb-3">2. Live Interactive Studio</h2>
+            <h2 className="text-base font-bold mb-3">Try It Live</h2>
             <div className="p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
               <DemoMuiTheme>{children}</DemoMuiTheme>
             </div>
           </section>
 
-          {/* 3. Implementation */}
+          {/* 3. Copy-Paste Code */}
           <section>
-            <h2 className="text-base font-bold mb-3">3. Implementation</h2>
+            <h2 className="text-base font-bold mb-3">Copy-Paste Example</h2>
             <CodeBlock code={feature.defaultCode} title={`${feature.slug}.tsx`} />
           </section>
 
-          {/* 4. Edge Cases */}
+          {/* 4. Good to Know */}
           <section>
-            <h2 className="text-base font-bold mb-3">4. Edge Cases &amp; Behavior</h2>
+            <h2 className="text-base font-bold mb-3">Good to Know</h2>
             <EdgeCaseList edgeCases={feature.edgeCases} />
           </section>
 
@@ -206,7 +219,7 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
           <div className="pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between gap-4 flex-wrap">
             {prevFeature ? (
               <Link
-                href={`/features/${prevFeature.slug}`}
+                href={`${basePath}/features/${prevFeature.slug}`}
                 className="px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-sm font-semibold no-underline text-inherit"
               >
                 ← {prevFeature.title}
@@ -222,7 +235,7 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({ slug, chil
 
             {nextFeature && (
               <Link
-                href={`/features/${nextFeature.slug}`}
+                href={`${basePath}/features/${nextFeature.slug}`}
                 className="px-4 py-2 rounded-xl bg-[var(--accent)] text-white hover:opacity-90 text-sm font-semibold no-underline"
               >
                 Next: {nextFeature.title} →

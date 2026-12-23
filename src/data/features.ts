@@ -44,6 +44,61 @@ export const INTEGRATION_LEVELS: IntegrationLevel[] = [
 
 export const FEATURES: FeatureDefinition[] = [
   {
+    slug: 'framework-adapters',
+    title: 'Works With Any UI Framework',
+    category: 'Styling & Renderers',
+    level: 'Zero-Config',
+    badge: 'New in v3.0.0',
+    summary:
+      'Works out-of-the-box with zero UI libraries installed—or plug in MUI, HeroUI, Ant Design, or Tailwind.',
+    useCases: [
+      'Use directly in Tailwind, Next.js, or plain React with no MUI required.',
+      'Plug in Ant Design or HeroUI in 3 lines using uiAdapter.',
+      'Keep existing MUI apps working via dot-react-comment-lib/mui.',
+    ],
+    propsUsed: [
+      'uiAdapter',
+      'dot-react-comment-lib/mui',
+      'dot-react-comment-lib/heroui',
+      'dot-react-comment-lib/antd',
+      'dot-react-comment-lib/headless',
+    ],
+    edgeCases: [
+      {
+        scenario: 'Default (no uiAdapter)',
+        behavior: 'Uses clean built-in HTML + CSS variables. Nothing extra to install.',
+        configOrProp: '<NestedComments comments={comments} />',
+      },
+      {
+        scenario: 'Existing MUI app with SxProps',
+        behavior: 'Import from dot-react-comment-lib/mui and keep your existing styles unchanged.',
+        configOrProp: "from 'dot-react-comment-lib/mui'",
+      },
+    ],
+    defaultCode: `// 1. Zero-Dependency Default (Tailwind / Plain CSS / Any Framework)
+import { NestedComments } from 'dot-react-comment-lib';
+
+<NestedComments comments={comments} currentUser={currentUser} />
+
+// 2. Ant Design Integration
+import { Button, Input, Select, Avatar, Tag, Modal } from 'antd';
+import { createAntdAdapter } from 'dot-react-comment-lib/antd';
+
+const antdAdapter = createAntdAdapter({ Button, Input, Select, Avatar, Tag, Modal });
+<NestedComments comments={comments} uiAdapter={antdAdapter} />
+
+// 3. HeroUI Integration
+import { Button, Textarea, Input, Avatar, Chip } from '@heroui/react';
+import { createHeroUIAdapter } from 'dot-react-comment-lib/heroui';
+
+const herouiAdapter = createHeroUIAdapter({ Button, Textarea, Input, Avatar, Chip });
+<NestedComments comments={comments} uiAdapter={herouiAdapter} />
+
+// 4. Backward-Compatible MUI Integration
+import { NestedComments as MuiComments } from 'dot-react-comment-lib/mui';
+<MuiComments comments={comments} styles={{ commentItem: { p: 2, borderRadius: 2 } }} />`,
+  },
+  {
     slug: 'schema-adapters',
     title: 'Universal DB Schema Presets',
     category: 'Schema & Data',
@@ -424,7 +479,7 @@ await runOptimistic(
     level: 'Advanced',
     badge: 'Full Slot Control',
     summary:
-      'Override any UI slot with MUI `sx` styles, CSS `classes`, i18n `labels`, or custom `renderers` (`avatar`, `header`, `body`, `actions`, `composer`, `emptyState`).',
+      'Style any UI slot with CSS styles, Tailwind classes, i18n labels, custom renderers, or MUI sx (via /mui).',
     useCases: [
       'Matching your design system (rounded bubbles, minimal borders, brand accent colors) via `styles`.',
       'Translating all UI strings and validation messages into Spanish, French, Hindi, or any language via `labels`.',

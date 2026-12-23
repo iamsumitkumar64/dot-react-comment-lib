@@ -1,7 +1,13 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/lib/index.ts'],
+  entry: {
+    index: 'src/lib/index.ts',
+    headless: 'src/lib/headless.ts',
+    mui: 'src/lib/mui.tsx',
+    antd: 'src/lib/antd.tsx',
+    heroui: 'src/lib/heroui.tsx',
+  },
   format: ['cjs', 'esm'],
   dts: true,
   clean: true,

@@ -7,7 +7,7 @@ import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Paper from '@mui/material/Paper';
 import Switch from '@mui/material/Switch';
-import { NestedComments, useCommentTree } from '../../../lib';
+import { NestedComments, useCommentTree } from '../../../lib/mui';
 import { CodeBlock } from '../CodeBlock';
 import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './sampleData';
 

@@ -10,7 +10,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import CodeRoundedIcon from '@mui/icons-material/CodeRounded';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import { NestedComments, useCommentTree } from '../../lib';
+import { NestedComments, useCommentTree } from '../../lib/mui';
 import { ReferencePreset } from '../../data/referencePresets';
 import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './demos/sampleData';
 import { CodeBlock } from './CodeBlock';

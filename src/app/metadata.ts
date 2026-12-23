@@ -10,13 +10,17 @@ export const baseMetadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'High-performance, ultra-customizable nested threaded comments component library for React and Next.js with DB schema presets, @mentions, reactions, search, and pagination.',
+    'Framework-agnostic nested threaded comments for React and Next.js. Works out-of-the-box with Tailwind, Plain CSS, HeroUI, Ant Design, or MUI, plus DB schema presets, @mentions, reactions, search, and pagination.',
   keywords: [
     'dot-react-comment-lib',
     'react comments',
     'nested comments',
     'threaded comments',
     'nextjs comments',
+    'tailwind comments',
+    'heroui comments',
+    'antd comments',
+    'headless react comments',
     'mui comments',
     'typeorm comment schema',
     'prisma comment schema',

@@ -9,7 +9,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = createRouteMetadata({
   title: 'Feature Directory & Quick Start',
   description:
-    'Explore all 11 modules of dot-react-comment-lib: DB schema adapters (TypeORM, Prisma, Supabase), nested threading, @mentions, reactions, search, pagination, and live code.',
+    'Explore all 12 modules of dot-react-comment-lib: works with Tailwind, HeroUI, Ant Design, MUI, or plain CSS, plus DB schema presets, nested threading, @mentions, reactions, search, and pagination.',
   path: '/',
 });
 

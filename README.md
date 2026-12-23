@@ -3,7 +3,7 @@
 # `dot-react-comment-lib`
 
 **High-performance, ultra-customizable nested threaded comments library for React & Next.js**  
-Built with Material UI (MUI), React Hook Form, Zod, and lazy-loaded `emoji-picker-react`.
+Zero UI dependencies out-of-the-box — works with Tailwind, Plain CSS, HeroUI, Ant Design, MUI, or any React setup.
 
 [![Live Demo](https://img.shields.io/badge/Live_Showcase-dot--react--comment--lib.vercel.app-4F46E5?style=for-the-badge)](https://dot-react-comment-lib.vercel.app)
 [![npm version](https://img.shields.io/npm/v/dot-react-comment-lib.svg?style=for-the-badge&color=059669)](https://www.npmjs.com/package/dot-react-comment-lib)
@@ -40,7 +40,7 @@ Explore every feature with **Use-Cases, Live Interactive UI, Copy-Ready Code, an
 - **⚡ Optimistic UI with Rollback**: `useCommentTree` hook with `runOptimistic()` snapshot rollback and `onError` handling.
 - **💤 Lazy-Loaded Emoji Picker**: `emoji-picker-react` (~300 KB) loads dynamically only when opened, keeping initial bundles fast.
 - **🔒 RBAC Permissions & Moderation**: Per-comment predicates (`canReply`, `canEdit`, `canDelete`, `canReact`, `canPin`, `canReport`), soft-delete modes (`'placeholder' | 'hide'`), and pinned-first sorting.
-- **🎨 Total Slot Customization**: Override any element with MUI `styles` (`sx`), CSS `classes`, i18n `labels`, or custom `renderers`.
+- **🎨 Total Slot Customization**: Style any element with `styles` (`CSSProperties`), Tailwind/CSS `classes`, `uiAdapter` (HeroUI, AntD, MUI), i18n `labels`, or custom `renderers`.
 
 ---
 
@@ -50,15 +50,17 @@ Explore every feature with **Use-Cases, Live Interactive UI, Copy-Ready Code, an
 npm install dot-react-comment-lib
 ```
 
-### Peer Dependencies
+**Works out-of-the-box with React 18/19 — no MUI required.**
 
-Make sure React and MUI are installed in your host app:
+If you want to plug into a specific UI library, use the matching subpath:
 
-```bash
-npm install @mui/material @mui/icons-material @emotion/react @emotion/styled
-```
-
-> `react-hook-form`, `@hookform/resolvers`, `zod`, and `emoji-picker-react` are already declared in `dependencies`.
+| UI Setup | Import |
+| :--- | :--- |
+| **Default (Zero-Dep / Tailwind / Plain CSS)** | `import { NestedComments } from 'dot-react-comment-lib'` |
+| **Material UI (MUI)** | `import { NestedComments } from 'dot-react-comment-lib/mui'` |
+| **HeroUI** | `import { createHeroUIAdapter } from 'dot-react-comment-lib/heroui'` |
+| **Ant Design** | `import { createAntdAdapter } from 'dot-react-comment-lib/antd'` |
+| **Headless Hooks Only** | `import { useCommentTree } from 'dot-react-comment-lib/headless'` |
 
 ---
 
@@ -262,7 +264,8 @@ New `config` options (`enableMentions`, `enableBasicFormatting`, `showSearchCont
 | `currentUser` | `CommentAuthor` | `undefined` | Currently logged-in user. |
 | `config` | `NestedCommentsConfig` | `{}` | Behavior, layout, formatting, and validation options. |
 | `permissions` | `CommentPermissions<T>` | `{}` | Boolean or predicate checks for reply, edit, delete, pin, react, report. |
-| `styles` / `classes` | `CommentCustomStyles` / `CommentClassNames` | `{}` | Slot-level MUI `sx` overrides and CSS class names. |
+| `uiAdapter` | `CommentUIAdapter` | `undefined` | Optional UI adapter for Ant Design, HeroUI, MUI, or custom components. |
+| `styles` / `classes` | `CommentCustomStyles` / `CommentClassNames` | `{}` | Slot-level `CSSProperties` (or MUI `sx` via `/mui`) and CSS class names. |
 | `labels` | `Partial<CommentLabels>` | `{}` | i18n text and validation overrides. |
 | `renderers` | `CommentCustomRenderers<T>` | `{}` | Custom slot renderers (`avatar`, `header`, `body`, `actions`, `composer`, `emptyState`). |
 | `mentionUsers` | `CommentMentionUser[]` | `undefined` | Static user list for `@mention` autocomplete. |

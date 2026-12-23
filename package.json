@@ -1,7 +1,7 @@
 {
   "name": "dot-react-comment-lib",
   "version": "1.0.2",
-  "description": "High-performance, ultra-customizable nested threaded comments component library for React and Next.js built with MUI, React Hook Form, and Emoji Picker",
+  "description": "Framework-agnostic, ultra-customizable nested threaded comments for React & Next.js. Zero UI dependencies out-of-the-box; works with Tailwind, HeroUI, Ant Design, MUI, and more.",
   "homepage": "https://dot-react-comment-lib.vercel.app",
   "repository": {
     "type": "git",
@@ -27,6 +27,46 @@
         "default": "./dist/index.js"
       }
     },
+    "./headless": {
+      "import": {
+        "types": "./dist/headless.d.mts",
+        "default": "./dist/headless.mjs"
+      },
+      "require": {
+        "types": "./dist/headless.d.ts",
+        "default": "./dist/headless.js"
+      }
+    },
+    "./mui": {
+      "import": {
+        "types": "./dist/mui.d.mts",
+        "default": "./dist/mui.mjs"
+      },
+      "require": {
+        "types": "./dist/mui.d.ts",
+        "default": "./dist/mui.js"
+      }
+    },
+    "./antd": {
+      "import": {
+        "types": "./dist/antd.d.mts",
+        "default": "./dist/antd.mjs"
+      },
+      "require": {
+        "types": "./dist/antd.d.ts",
+        "default": "./dist/antd.js"
+      }
+    },
+    "./heroui": {
+      "import": {
+        "types": "./dist/heroui.d.mts",
+        "default": "./dist/heroui.mjs"
+      },
+      "require": {
+        "types": "./dist/heroui.d.ts",
+        "default": "./dist/heroui.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -38,6 +78,11 @@
     "react",
     "react-comments",
     "nextjs",
+    "tailwind",
+    "heroui",
+    "antd",
+    "headless",
+    "framework-agnostic",
     "mui",
     "material-ui",
     "comments",
@@ -80,6 +125,12 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@mui/material": {
+      "optional": true
+    },
+    "@mui/icons-material": {
+      "optional": true
+    },
     "@emotion/react": {
       "optional": true
     },

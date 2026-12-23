@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Box from '@mui/material/Box';
-import { NestedCommentsProps } from '../types';
+import type { MuiNestedCommentsProps } from '../mui';
 import {
   buildCommentTree,
   normalizeComment,
@@ -42,7 +42,7 @@ export function NestedComments<T = Record<string, unknown>>({
   formatDate,
   className,
   sx,
-}: NestedCommentsProps<T>) {
+}: MuiNestedCommentsProps<T>) {
   // Resolve schema mapping
   const fieldMapping = useMemo(
     () => resolveSchemaMapping<T>(schema),
@@ -89,7 +89,7 @@ export function NestedComments<T = Record<string, unknown>>({
         config={config}
         permissions={permissions}
         labels={labels}
-        styles={styles}
+        styles={styles as any}
         classes={classes}
         renderers={renderers}
         formatDate={formatDate}

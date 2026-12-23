@@ -8,15 +8,22 @@ import {
   ReferenceGroup,
   ReferencePreset,
 } from '../../data/referencePresets';
+import { getVersionBundle, LATEST_VERSION } from '../../data/versions';
 import { ReferencePresetCard } from './ReferencePresetCard';
+import { VersionBanner } from './VersionBanner';
 
 export interface ReferencesGalleryClientProps {
   presets?: ReferencePreset[];
+  groups?: ReferenceGroup[];
+  version?: string;
 }
 
 export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = ({
   presets = REFERENCE_PRESETS,
+  groups = REFERENCE_GROUPS,
+  version = LATEST_VERSION,
 }) => {
+  const bundle = getVersionBundle(version);
   const [selectedGroup, setSelectedGroup] = useState<ReferenceGroup | 'All'>('All');
   const [query, setQuery] = useState('');
   const [enableNesting, setEnableNesting] = useState(true);
@@ -37,6 +44,8 @@ export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = (
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <VersionBanner version={bundle.meta.version} latestHref="/references" />
+
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-3">
@@ -44,23 +53,19 @@ export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = (
             Directory
           </Link>
           <span>/</span>
-          <span className="font-semibold text-[var(--text-primary)]">References ({presets.length})</span>
+          <span className="font-semibold text-[var(--text-primary)]">
+            References ({presets.length}) · {bundle.meta.shortLabel}
+          </span>
         </div>
 
         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] mb-3">
-          16 Experimental, Robotic, Professional &amp; Unrealistic Presets
+          {presets.length} Ready-to-Use Styles
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
-          UI Reference &amp; Theme Gallery
+          Theme &amp; Style Gallery
         </h1>
-        <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-          Every preset below renders the exact same{' '}
-          <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-subtle)]">
-            &lt;NestedComments /&gt;
-          </code>{' '}
-          component customized via <code className="font-mono text-xs">styles</code>,{' '}
-          <code className="font-mono text-xs">config</code>, <code className="font-mono text-xs">labels</code>, and
-          scoped MUI themes. Toggle <strong>Live</strong> vs. <strong>Code</strong> on any card to inspect and copy the full explanatory TSX recipe — including imports, <code className="font-mono text-xs">createTheme</code>, sample data, <code className="font-mono text-xs">useCommentTree</code>, and your active gallery overrides.
+        <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+          Pick a look, test it live, and click <strong>Code</strong> on any card to copy the setup.
         </p>
       </div>
 
@@ -120,7 +125,7 @@ export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = (
           >
             All ({presets.length})
           </button>
-          {REFERENCE_GROUPS.map((grp) => (
+          {groups.map((grp) => (
             <button
               key={grp}
               type="button"

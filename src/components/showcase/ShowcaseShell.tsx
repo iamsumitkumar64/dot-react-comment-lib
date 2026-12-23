@@ -2,13 +2,59 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  getDocsBasePath,
+  getVersionBundle,
+  LATEST_VERSION,
+  SUPPORTED_VERSIONS,
+} from '../../data/versions';
 import { useSiteTheme } from './SiteThemeProvider';
 import { BrandLogo } from './BrandLogo';
+import { StyledSelect } from './StyledSelect';
+
+const PATH_PREFIX_TO_VERSION: Record<string, string> = {
+  v1: '1.0.0',
+  v2: '1.0.2',
+  v3: '3.0.0',
+};
 
 export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const { mode, toggleMode } = useSiteTheme();
+
+  const segments = pathname.split('/').filter(Boolean);
+  const activeVersion = PATH_PREFIX_TO_VERSION[segments[0] ?? ''] ?? LATEST_VERSION;
+  const activeBundle = getVersionBundle(activeVersion);
+  const isVersionedRoute = Boolean(PATH_PREFIX_TO_VERSION[segments[0] ?? '']);
+  const basePath = isVersionedRoute ? getDocsBasePath(activeVersion) : '';
+  const firstFeatureSlug = activeBundle.features[0]?.slug ?? 'schema-adapters';
+
+  const handleVersionChange = (targetVersion: string) => {
+    const targetBase = getDocsBasePath(targetVersion);
+    const targetBundle = getVersionBundle(targetVersion);
+    const targetFirstSlug = targetBundle.features[0]?.slug ?? 'schema-adapters';
+
+    if (pathname.includes('/features/')) {
+      const currentSlug = segments[segments.length - 1];
+      const hasSlug = targetBundle.features.some((f) => f.slug === currentSlug);
+      router.push(`${targetBase}/features/${hasSlug ? currentSlug : targetFirstSlug}`);
+      return;
+    }
+
+    if (pathname.endsWith('/references')) {
+      router.push(`${targetBase}/references`);
+      return;
+    }
+
+    if (pathname.endsWith('/playground')) {
+      router.push(`${targetBase}/playground`);
+      return;
+    }
+
+    router.push(`${targetBase}/features/${targetFirstSlug}`);
+  };
 
   const navLinkClass = (active: boolean) =>
     `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
@@ -22,16 +68,27 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Sticky Glassmorphic Header */}
       <header className="sticky top-0 z-50 h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-[var(--shadow-card)]">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-          {/* Brand */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 no-underline text-inherit">
-            <BrandLogo size={32} className="shrink-0 shadow-sm rounded-lg" />
-            <span className="font-bold tracking-tight text-xs sm:text-base whitespace-nowrap truncate">
-              dot-react-comment-lib
-            </span>
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
-              v1.0.2
-            </span>
-          </Link>
+          {/* Brand + Version Switcher */}
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 no-underline text-inherit">
+              <BrandLogo size={32} className="shrink-0 shadow-sm rounded-lg" />
+              <span className="font-bold tracking-tight text-xs sm:text-base whitespace-nowrap truncate">
+                dot-react-comment-lib
+              </span>
+            </Link>
+            <StyledSelect
+              ariaLabel="Select documentation version"
+              variant="pill"
+              value={activeVersion}
+              onChange={handleVersionChange}
+              menuClassName="min-w-[215px]"
+              options={SUPPORTED_VERSIONS.map((v) => ({
+                value: v.version,
+                label: v.label,
+                description: v.releasedAt,
+              }))}
+            />
+          </div>
 
           {/* Navigation */}
           <nav className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -39,20 +96,20 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
               Directory
             </Link>
             <Link
-              href="/features/schema-adapters"
-              className={`hidden md:inline-flex ${navLinkClass(pathname.startsWith('/features'))}`}
+              href={`${basePath}/features/${firstFeatureSlug}`}
+              className={`hidden md:inline-flex ${navLinkClass(pathname.includes('/features'))}`}
             >
               Docs
             </Link>
             <Link
-              href="/references"
-              className={`${navLinkClass(pathname === '/references')} text-xs sm:text-sm px-2 sm:px-3`}
+              href={`${basePath}/references`}
+              className={`${navLinkClass(pathname.endsWith('/references'))} text-xs sm:text-sm px-2 sm:px-3`}
             >
               <span className="sm:hidden">Themes</span>
-              <span className="hidden sm:inline">References (16)</span>
+              <span className="hidden sm:inline">References ({activeBundle.references.length})</span>
             </Link>
             <Link
-              href="/playground"
+              href={`${basePath}/playground`}
               className="ml-0.5 sm:ml-1 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
             >
               Playground
@@ -108,10 +165,10 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
             <Link href="/" className="hover:text-[var(--text-primary)]">
               Feature Directory
             </Link>
-            <Link href="/references" className="hover:text-[var(--text-primary)]">
-              16 Theme References
+            <Link href={`${basePath}/references`} className="hover:text-[var(--text-primary)]">
+              {activeBundle.references.length} Theme References
             </Link>
-            <Link href="/playground" className="hover:text-[var(--text-primary)]">
+            <Link href={`${basePath}/playground`} className="hover:text-[var(--text-primary)]">
               Live Playground
             </Link>
             <a

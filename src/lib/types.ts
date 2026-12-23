@@ -1,5 +1,4 @@
-import { ReactNode } from 'react';
-import { SxProps, Theme } from '@mui/material/styles';
+import type { ComponentType, CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react';
 
 /**
  * Author / User metadata associated with a comment
@@ -139,86 +138,88 @@ export interface CommentLabels {
   validationMaxLength: (max: number) => string;
 }
 
+export type CommentStyleValue = CSSProperties;
+
 /**
  * Granular custom styling for every UI component and slot in the library
  */
 export interface CommentCustomStyles {
   /** Root container */
-  root?: SxProps<Theme>;
+  root?: CommentStyleValue;
   /** Header bar with count & sort control */
-  header?: SxProps<Theme>;
+  header?: CommentStyleValue;
   /** Title text */
-  title?: SxProps<Theme>;
+  title?: CommentStyleValue;
   /** Comment count badge */
-  countBadge?: SxProps<Theme>;
+  countBadge?: CommentStyleValue;
   /** Sort select dropdown */
-  sortSelect?: SxProps<Theme>;
+  sortSelect?: CommentStyleValue;
   /** Main comment composer container */
-  composer?: SxProps<Theme>;
+  composer?: CommentStyleValue;
   /** Textarea input inside composer */
-  composerInput?: SxProps<Theme>;
+  composerInput?: CommentStyleValue;
   /** Composer bottom toolbar */
-  composerToolbar?: SxProps<Theme>;
+  composerToolbar?: CommentStyleValue;
   /** Composer submit button */
-  composerSubmitButton?: SxProps<Theme>;
+  composerSubmitButton?: CommentStyleValue;
   /** Composer cancel button */
-  composerCancelButton?: SxProps<Theme>;
+  composerCancelButton?: CommentStyleValue;
   /** Composer emoji trigger button */
-  composerEmojiButton?: SxProps<Theme>;
+  composerEmojiButton?: CommentStyleValue;
   /** Single comment item container */
-  commentItem?: SxProps<Theme>;
+  commentItem?: CommentStyleValue;
   /** Comment avatar */
-  avatar?: SxProps<Theme>;
+  avatar?: CommentStyleValue;
   /** Comment header row */
-  commentHeader?: SxProps<Theme>;
+  commentHeader?: CommentStyleValue;
   /** Author name text */
-  authorName?: SxProps<Theme>;
+  authorName?: CommentStyleValue;
   /** Author role/badge chip */
-  authorBadge?: SxProps<Theme>;
+  authorBadge?: CommentStyleValue;
   /** Timestamp text */
-  timestamp?: SxProps<Theme>;
+  timestamp?: CommentStyleValue;
   /** Pinned tag badge */
-  pinnedBadge?: SxProps<Theme>;
+  pinnedBadge?: CommentStyleValue;
   /** Edited indicator text */
-  editedTag?: SxProps<Theme>;
+  editedTag?: CommentStyleValue;
   /** Comment body text / content */
-  commentBody?: SxProps<Theme>;
+  commentBody?: CommentStyleValue;
   /** Actions container */
-  actionsContainer?: SxProps<Theme>;
+  actionsContainer?: CommentStyleValue;
   /** Reply action button */
-  replyButton?: SxProps<Theme>;
+  replyButton?: CommentStyleValue;
   /** Edit action button */
-  editButton?: SxProps<Theme>;
+  editButton?: CommentStyleValue;
   /** Delete action button */
-  deleteButton?: SxProps<Theme>;
+  deleteButton?: CommentStyleValue;
   /** Pin action button */
-  pinButton?: SxProps<Theme>;
+  pinButton?: CommentStyleValue;
   /** More options menu button */
-  moreMenuButton?: SxProps<Theme>;
+  moreMenuButton?: CommentStyleValue;
   /** Reactions bar container */
-  reactionsContainer?: SxProps<Theme>;
+  reactionsContainer?: CommentStyleValue;
   /** Single reaction chip / pill */
-  reactionChip?: SxProps<Theme>;
+  reactionChip?: CommentStyleValue;
   /** Active reaction chip (when current user has reacted) */
-  activeReactionChip?: SxProps<Theme>;
+  activeReactionChip?: CommentStyleValue;
   /** Add reaction '+' button */
-  addReactionButton?: SxProps<Theme>;
+  addReactionButton?: CommentStyleValue;
   /** Vertical thread line connector */
-  threadLine?: SxProps<Theme>;
+  threadLine?: CommentStyleValue;
   /** Collapse / expand replies button */
-  collapseButton?: SxProps<Theme>;
+  collapseButton?: CommentStyleValue;
   /** Nested replies container */
-  repliesContainer?: SxProps<Theme>;
+  repliesContainer?: CommentStyleValue;
   /** Empty state placeholder box */
-  emptyState?: SxProps<Theme>;
+  emptyState?: CommentStyleValue;
   /** Deleted comment text */
-  deletedCommentText?: SxProps<Theme>;
+  deletedCommentText?: CommentStyleValue;
   /** Load more comments / replies button */
-  loadMoreButton?: SxProps<Theme>;
+  loadMoreButton?: CommentStyleValue;
   /** Header search input */
-  searchInput?: SxProps<Theme>;
+  searchInput?: CommentStyleValue;
   /** Highlighted comment container (e.g. deep-linked comment) */
-  highlightedComment?: SxProps<Theme>;
+  highlightedComment?: CommentStyleValue;
 }
 
 /**
@@ -594,12 +595,112 @@ export interface NestedCommentsProps<T = Record<string, unknown>> {
   formatDate?: (date: Date | string | number) => string;
 
   /**
+   * Optional UI framework adapter (e.g. Ant Design, HeroUI, MUI, or custom).
+   * When omitted, renders the built-in zero-dependency UI.
+   */
+  uiAdapter?: CommentUIAdapter;
+
+  /**
    * Root CSS class name.
    */
   className?: string;
 
   /**
-   * MUI sx styling props for root container.
+   * Inline styles for root container.
    */
-  sx?: SxProps<Theme>;
+  style?: CSSProperties;
+}
+
+export interface AdapterButtonProps {
+  children?: ReactNode;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  disabled?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md';
+  title?: string;
+  ariaLabel?: string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export interface AdapterTextareaProps {
+  value: string;
+  onChange: (value: string) => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  rows?: number;
+  maxLength?: number;
+  ariaLabel?: string;
+  className?: string;
+  style?: CSSProperties;
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
+}
+
+export interface AdapterInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  ariaLabel?: string;
+  className?: string;
+  style?: CSSProperties;
+  startIcon?: ReactNode;
+  endAdornment?: ReactNode;
+}
+
+export interface AdapterSelectOption {
+  value: string;
+  label: string;
+}
+
+export interface AdapterSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  options: AdapterSelectOption[];
+  ariaLabel?: string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export interface AdapterAvatarProps {
+  src?: string | null;
+  name: string;
+  initials: string;
+  bgColor: string;
+  shape?: 'circle' | 'rounded' | 'square';
+  size?: number;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export interface AdapterChipProps {
+  label: ReactNode;
+  onClick?: () => void;
+  active?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  title?: string;
+}
+
+export interface AdapterDialogProps {
+  open: boolean;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export interface CommentUIAdapter {
+  name: string;
+  Button?: ComponentType<AdapterButtonProps>;
+  Textarea?: ComponentType<AdapterTextareaProps>;
+  Input?: ComponentType<AdapterInputProps>;
+  Select?: ComponentType<AdapterSelectProps>;
+  Avatar?: ComponentType<AdapterAvatarProps>;
+  Chip?: ComponentType<AdapterChipProps>;
+  Dialog?: ComponentType<AdapterDialogProps>;
 }

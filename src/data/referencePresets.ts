@@ -1,5 +1,6 @@
 import { SxProps, Theme } from '@mui/material/styles';
-import { CommentCustomStyles, CommentLabels, NestedCommentsConfig } from '../lib';
+import type { CommentLabels, NestedCommentsConfig } from '../lib';
+import type { MuiCommentCustomStyles } from '../lib/mui';
 
 export type ReferenceGroup =
   | 'Modern & Minimal'
@@ -20,7 +21,7 @@ export interface ReferencePreset {
   textColor?: string;
   wrapperSx: SxProps<Theme>;
   config: Partial<NestedCommentsConfig>;
-  styles: CommentCustomStyles;
+  styles: MuiCommentCustomStyles;
   labels?: Partial<CommentLabels>;
   codeExample: string;
 }

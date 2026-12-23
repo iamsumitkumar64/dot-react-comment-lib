@@ -12,6 +12,7 @@ import {
   IntegrationLevel,
 } from '../../data/features';
 import { FeatureCard } from './FeatureCard';
+import { StyledSelect } from './StyledSelect';
 import { DemoMuiTheme } from './SiteThemeProvider';
 import { CodeBlock } from './CodeBlock';
 import { NestedComments, useCommentTree } from '../../lib';
@@ -154,8 +155,8 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--accent)]">
-                  <span>⚡ v1.0.2</span>
-                  <span className="text-[var(--text-secondary)]">· React 18/19 · Next.js App Router</span>
+                  <span>⚡ v3.0.0</span>
+                  <span className="text-[var(--text-secondary)]">· React 18/19 · Any UI Framework</span>
                 </div>
                 {npmStats && (npmStats.total !== null || npmStats.monthly !== null) && (
                   <a
@@ -179,9 +180,10 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
                 <span className="text-[var(--accent)]">Built for Any Schema.</span>
               </h1>
               <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed mb-6 max-w-xl">
-                Drop-in nested comments with TypeORM, Prisma &amp; Supabase presets,{' '}
-                <code className="font-mono text-sm">@mentions</code>, emoji reactions, search,
-                pagination, and full slot customization.
+                Drop-in nested comments for Tailwind, HeroUI, Ant Design, MUI, or plain CSS — with
+                TypeORM, Prisma &amp; Supabase presets,{' '}
+                <code className="font-mono text-sm">@mentions</code>, emoji reactions, and full slot
+                customization.
               </p>
 
               {/* Install Pill + CTAs */}
@@ -309,21 +311,17 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
               placeholder="Search features, props, or DB presets (e.g. mentions, typeorm, maxDepth)..."
               className="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             />
-            <select
-              id="feature-level"
-              name="featureLevel"
-              aria-label="Filter by integration level"
+            <StyledSelect
+              ariaLabel="Filter by integration level"
               value={selectedLevel}
-              onChange={(e) => updateParams({ level: e.target.value })}
-              className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
-            >
-              <option value="All">All Levels</option>
-              {INTEGRATION_LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {lvl}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => updateParams({ level: val })}
+              className="sm:w-44"
+              align="right"
+              options={[
+                { value: 'All', label: 'All Levels' },
+                ...INTEGRATION_LEVELS.map((lvl) => ({ value: lvl, label: lvl })),
+              ]}
+            />
             {hasActiveFilters && (
               <button
                 type="button"
