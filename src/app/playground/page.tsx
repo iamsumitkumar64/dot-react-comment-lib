@@ -10,5 +10,5 @@ export const metadata: Metadata = createRouteMetadata({
 });
 
 export default function PlaygroundPage() {
-  return <PlaygroundClient version="3.0.0" />;
+  return <PlaygroundClient version="2.0.0" />;
 }

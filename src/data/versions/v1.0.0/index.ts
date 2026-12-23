@@ -8,7 +8,6 @@ export const V1_0_0_BUNDLE: VersionedDocsBundle = {
     label: 'v1.0.0 (Legacy)',
     shortLabel: 'v1.0.0',
     isLatest: false,
-    releasedAt: '2025-01',
     status: 'legacy',
     summary:
       'Initial v1.0.x release with room-chat schema adapter, nested threading, lazy emoji reactions, RBAC permissions, soft-delete moderation, and slot customization.',

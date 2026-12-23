@@ -1,6 +1,6 @@
 {
   "name": "dot-react-comment-lib",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "Framework-agnostic, ultra-customizable nested threaded comments for React & Next.js. Zero UI dependencies out-of-the-box; works with Tailwind, HeroUI, Ant Design, MUI, and more.",
   "homepage": "https://dot-react-comment-lib.vercel.app",
   "repository": {

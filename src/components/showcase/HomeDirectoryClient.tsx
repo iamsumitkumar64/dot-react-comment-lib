@@ -155,7 +155,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--accent)]">
-                  <span>⚡ v3.0.0</span>
+                  <span>⚡ v2.0.0</span>
                   <span className="text-[var(--text-secondary)]">· React 18/19 · Any UI Framework</span>
                 </div>
                 {npmStats && (npmStats.total !== null || npmStats.monthly !== null) && (

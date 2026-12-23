@@ -53,7 +53,6 @@ export const V${targetVersion.replace(/[^a-zA-Z0-9]/g, '_')}_BUNDLE: VersionedDo
     label: 'v${targetVersion}',
     shortLabel: 'v${targetVersion}',
     isLatest: false,
-    releasedAt: '${new Date().toISOString().slice(0, 7)}',
     status: 'legacy',
     summary: 'Docs snapshot for v${targetVersion}.',
   },

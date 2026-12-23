@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createRouteMetadata } from '../../../metadata';
 import { V2_CONFIG } from '../../../../v2/config';
-import { FEATURES } from '../../../../v2/data/features';
+import { V2_0_0_FEATURES } from '../../../../v2/data/features';
 import { V2FeaturePageLayout } from '../../../../v2/components/FeaturePageLayout';
 import { renderV2FeatureDemo } from '../../../../v2/components/renderFeatureDemo';
 
@@ -11,12 +11,12 @@ interface V2FeaturePageProps {
 }
 
 export function generateStaticParams() {
-  return FEATURES.map((f) => ({ slug: f.slug }));
+  return V2_0_0_FEATURES.map((f) => ({ slug: f.slug }));
 }
 
 export async function generateMetadata({ params }: V2FeaturePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const feature = FEATURES.find((f) => f.slug === slug);
+  const feature = V2_0_0_FEATURES.find((f) => f.slug === slug);
   if (!feature) return {};
 
   return {
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: V2FeaturePageProps): Promise<
 
 export default async function V2FeaturePage({ params }: V2FeaturePageProps) {
   const { slug } = await params;
-  const feature = FEATURES.find((f) => f.slug === slug);
+  const feature = V2_0_0_FEATURES.find((f) => f.slug === slug);
   if (!feature) notFound();
 
   const demo = await renderV2FeatureDemo(slug);

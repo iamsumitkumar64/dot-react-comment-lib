@@ -48,7 +48,7 @@ export const FEATURES: FeatureDefinition[] = [
     title: 'Works With Any UI Framework',
     category: 'Styling & Renderers',
     level: 'Zero-Config',
-    badge: 'New in v3.0.0',
+    badge: 'New in v2.0.0',
     summary:
       'Works out-of-the-box with zero UI libraries installed—or plug in MUI, HeroUI, Ant Design, or Tailwind.',
     useCases: [

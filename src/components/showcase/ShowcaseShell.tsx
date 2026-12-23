@@ -15,8 +15,8 @@ import { StyledSelect } from './StyledSelect';
 
 const PATH_PREFIX_TO_VERSION: Record<string, string> = {
   v1: '1.0.0',
-  v2: '1.0.2',
-  v3: '3.0.0',
+  'v1.0.2': '1.0.2',
+  v2: '2.0.0',
 };
 
 export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -81,11 +81,10 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
               variant="pill"
               value={activeVersion}
               onChange={handleVersionChange}
-              menuClassName="min-w-[215px]"
+              menuClassName="min-w-[180px]"
               options={SUPPORTED_VERSIONS.map((v) => ({
                 value: v.version,
                 label: v.label,
-                description: v.releasedAt,
               }))}
             />
           </div>

@@ -16,12 +16,9 @@ import {
   SchemaAdaptersDemo,
   ThreadingNestingDemo,
 } from '../../components/showcase/demos/CoreFeatureDemos';
-import { FrameworkAdapterDemo } from '../../components/showcase/demos/FrameworkAdapterDemo';
 
-export async function renderV3FeatureDemo(slug: string): Promise<React.ReactNode> {
+export async function renderV2FeatureDemo(slug: string): Promise<React.ReactNode> {
   switch (slug) {
-    case 'framework-adapters':
-      return <FrameworkAdapterDemo />;
     case 'schema-adapters': {
       const schemaDir = path.join(process.cwd(), 'db-schema');
       const [chatEntityCode, userEntityCode] = await Promise.all([

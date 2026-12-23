@@ -1,4 +1,4 @@
-import { FEATURE_CATEGORIES, FEATURES } from '../../../v2/data/features';
+import { FEATURE_CATEGORIES, FEATURES } from '../../../v1_0_2/data/features';
 import { REFERENCE_GROUPS, REFERENCE_PRESETS } from '../../referencePresets';
 import type { VersionedDocsBundle } from '../types';
 
@@ -8,7 +8,6 @@ export const V1_0_2_BUNDLE: VersionedDocsBundle = {
     label: 'v1.0.2',
     shortLabel: 'v1.0.2',
     isLatest: false,
-    releasedAt: '2025-02',
     status: 'legacy',
     summary:
       'DB schema presets (typeorm, prisma, supabase, snake-case), @mentions, linkify & inline formatting, search & deep-linking, pagination, and optimistic useCommentTree.',
