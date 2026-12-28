@@ -7,6 +7,7 @@ import {
   getDocsBasePath,
   getFeatureForVersion,
   getVersionBundle,
+  LATEST_VERSION,
 } from '../../data/versions';
 import { CATEGORY_EMOJI } from './FeatureCard';
 import { CodeBlock } from './CodeBlock';
@@ -29,7 +30,7 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
 }) => {
   const router = useRouter();
   const [copiedImport, setCopiedImport] = useState(false);
-  const { version: contextVersion } = useDocsVersion();
+  const { version: contextVersion, setVersion } = useDocsVersion();
   const activeVersion = version ?? contextVersion;
 
   const bundle = getVersionBundle(activeVersion);
@@ -37,7 +38,42 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
   const features = bundle.features;
   const feature = getFeatureForVersion(bundle.meta.version, slug);
   if (!feature) {
-    return null;
+    const firstAvailable = features[0];
+    return (
+      <div className={layoutStyles.pageWrap}>
+        <VersionBanner version={bundle.meta.version} />
+        <div className="max-w-2xl mx-auto my-8 p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-4">
+          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-neutral-500/15 text-[var(--text-secondary)]">
+            Not available in {bundle.meta.shortLabel}
+          </div>
+          <h1 className="font-display text-xl sm:text-2xl font-bold">
+            This feature was added in a newer release
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            <code className="font-mono text-xs">/features/{slug}</code> is not part of{' '}
+            <span className="font-mono font-semibold">{bundle.meta.shortLabel}</span> ({features.length} features).
+            Switch to <span className="font-mono font-semibold">v{LATEST_VERSION}</span> to view this documentation, or browse an available feature from {bundle.meta.shortLabel}.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setVersion(LATEST_VERSION)}
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--accent)] text-white cursor-pointer border-0 hover:opacity-90"
+            >
+              Switch to v{LATEST_VERSION} (Latest)
+            </button>
+            {firstAvailable && (
+              <Link
+                href={`${basePath}/features/${firstAvailable.slug}`}
+                className="px-4 py-2 rounded-xl text-sm font-semibold border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] no-underline hover:border-[var(--accent)]"
+              >
+                View {firstAvailable.title} →
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const idx = features.findIndex((f) => f.slug === slug);

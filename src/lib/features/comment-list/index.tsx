@@ -5,6 +5,7 @@ import { Button } from '../../components/button';
 import { ChatBubbleIcon, CloseIcon, SearchIcon } from '../../components/icons/icons';
 import { Select } from '../../components/select';
 import { useCommentContext } from '../../core/context/comment-context';
+import { findCommentInTree } from '../../core/tree/tree-ops.helper';
 import type { CommentSortOption } from '../../core/types/comment.type';
 import { CommentComposer } from '../comment-composer';
 import { CommentItem } from '../comment-item';
@@ -23,6 +24,8 @@ export const CommentList: React.FC = () => {
     setSortBy,
     searchQuery,
     setSearchQuery,
+    focusedCommentId,
+    setFocusedCommentId,
     hasMore,
     isLoadingMore,
     onLoadMore,
@@ -35,6 +38,11 @@ export const CommentList: React.FC = () => {
   const visibleComments = useMemo(
     () => filterCommentsTree(comments, searchQuery),
     [comments, searchQuery]
+  );
+
+  const focusedComment = useMemo(
+    () => (focusedCommentId ? findCommentInTree(comments, focusedCommentId) : null),
+    [comments, focusedCommentId]
   );
 
   const sortOptions = [
@@ -113,7 +121,16 @@ export const CommentList: React.FC = () => {
 
       {showTopComposer && <CommentComposer />}
 
-      {visibleComments.length === 0 ? (
+      {focusedComment ? (
+        <div>
+          <div className={styles.focusedBar}>
+            <Button variant="ghost" size="sm" onClick={() => setFocusedCommentId(null)}>
+              {labels.backToFullThread}
+            </Button>
+          </div>
+          <CommentItem key={focusedComment.id} comment={focusedComment} depth={0} />
+        </div>
+      ) : visibleComments.length === 0 ? (
         renderers.emptyState ? (
           <>{renderers.emptyState()}</>
         ) : (

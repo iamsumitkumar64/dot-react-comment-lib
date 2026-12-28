@@ -1,6 +1,6 @@
 import React__default from 'react';
 import { NormalizedComment, CommentAuthor, CommentMentionUser, NestedCommentsProps, ParseCommentTokensOptions } from './headless.mjs';
-export { ChatEntityLike, CommentClassNames, CommentContextValue, CommentCustomRenderers, CommentCustomStyles, CommentFieldMapping, CommentLabels, CommentPermissions, CommentProvider, CommentProviderProps, CommentReaction, CommentSchemaPreset, CommentSortOption, CommentStyleValue, CommentToken, CommentValidationResult, ComposerRenderProps, KeyOrGetter, NestedCommentsConfig, PrismaCommentLike, RoomChatEntityLike, SnakeCaseCommentLike, SupabaseCommentLike, TypeOrmCommentLike, UseCommentTreeOptions, buildCommentTree, chatSchemaMapping, defaultConfig, defaultFieldMapping, defaultLabels, deleteCommentInTree, findCommentInTree, flattenCommentTree, formatRelativeTime, getInitials, insertCommentInTree, normalizeComment, parseCommentTokens, prismaSchemaMapping, resolveSchemaMapping, resolveValue, roomChatSchemaMapping, snakeCaseSchemaMapping, sortCommentTree, stringToColor, supabaseSchemaMapping, typeOrmSchemaMapping, updateCommentInTree, useCommentContext, useCommentTree } from './headless.mjs';
+export { ChatEntityLike, CommentAttachment, CommentClassNames, CommentContextValue, CommentCustomRenderers, CommentCustomStyles, CommentFieldMapping, CommentLabels, CommentPermissions, CommentProvider, CommentProviderProps, CommentReaction, CommentSchemaPreset, CommentSortOption, CommentStyleValue, CommentToken, CommentValidationResult, CommentVoteDirection, ComposerRenderProps, KeyOrGetter, NestedCommentsConfig, PrismaCommentLike, RoomChatEntityLike, SnakeCaseCommentLike, SupabaseCommentLike, TypeOrmCommentLike, UseCommentTreeOptions, buildCommentTree, chatSchemaMapping, defaultConfig, defaultFieldMapping, defaultLabels, deleteCommentInTree, findCommentInTree, flattenCommentTree, formatRelativeTime, getInitials, insertCommentInTree, normalizeComment, parseCommentTokens, prismaSchemaMapping, resolveSchemaMapping, resolveValue, roomChatSchemaMapping, snakeCaseSchemaMapping, sortCommentTree, stringToColor, supabaseSchemaMapping, typeOrmSchemaMapping, updateCommentInTree, useCommentContext, useCommentTree } from './headless.mjs';
 
 interface CommentActionsProps<T = unknown> {
     comment: NormalizedComment<T>;
@@ -47,9 +47,10 @@ declare const MentionPopover: React__default.FC<MentionPopoverProps>;
 interface CommentItemProps<T = unknown> {
     comment: NormalizedComment<T>;
     depth?: number;
+    parentAuthorName?: string;
 }
 
-declare function CommentItem<T = unknown>({ comment, depth, }: CommentItemProps<T>): React__default.JSX.Element | null;
+declare function CommentItem<T = unknown>({ comment, depth, parentAuthorName, }: CommentItemProps<T>): React__default.JSX.Element | null;
 
 declare const CommentList: React__default.FC;
 
@@ -60,7 +61,7 @@ interface EmojiReactionPickerProps<T = unknown> {
 
 declare function EmojiReactionPicker<T = unknown>({ comment, canReact, }: EmojiReactionPickerProps<T>): React__default.JSX.Element | null;
 
-declare function NestedComments<T = Record<string, unknown>>({ comments: rawComments, schema, currentUser, config, permissions, labels, styles: customStyles, classes, renderers, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onPinComment, onReportComment, onSortChange, hasMore, isLoadingMore, onLoadMore, onLoadReplies, mentionUsers, onSearchMentions, onMentionClick, searchQuery, onSearchChange, highlightedCommentId, formatDate, className, style, }: NestedCommentsProps<T>): React__default.JSX.Element;
+declare function NestedComments<T = Record<string, unknown>>({ comments: rawComments, schema, currentUser, config, permissions, labels, styles: customStyles, classes, renderers, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onVoteComment, onPinComment, onReportComment, onUploadAttachment, getCommentUrl, onCopyLink, onSortChange, hasMore, isLoadingMore, onLoadMore, onLoadReplies, onContinueThread, mentionUsers, onSearchMentions, onMentionClick, searchQuery, onSearchChange, highlightedCommentId, formatDate, className, style, }: NestedCommentsProps<T>): React__default.JSX.Element;
 
 interface ThreadConnectorProps {
     onClick?: () => void;

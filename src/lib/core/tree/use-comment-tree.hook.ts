@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { normalizeComment } from '../schema/normalize.helper';
 import { resolveSchemaMapping } from '../schema/resolve-schema.helper';
-import type { CommentAuthor, CommentSortOption, NormalizedComment } from '../types/comment.type';
+import type {
+  CommentAttachment,
+  CommentAuthor,
+  CommentSortOption,
+  NormalizedComment,
+} from '../types/comment.type';
 import type { CommentFieldMapping, CommentSchemaPreset } from '../types/schema.type';
 import { sortCommentTree } from './sort.helper';
 import {
@@ -71,7 +76,8 @@ export function useCommentTree<T = Record<string, unknown>>({
   const addComment = (
     content: string,
     parentId: string | null = null,
-    author: CommentAuthor = currentUser || { id: 'anonymous', name: 'Anonymous' }
+    author: CommentAuthor = currentUser || { id: 'anonymous', name: 'Anonymous' },
+    attachments?: CommentAttachment[]
   ): NormalizedComment<T> => {
     const newComment: NormalizedComment<T> = {
       id:
@@ -83,6 +89,9 @@ export function useCommentTree<T = Record<string, unknown>>({
       createdAt: new Date(),
       author,
       reactions: [],
+      voteScore: 0,
+      userVote: null,
+      attachments: attachments && attachments.length > 0 ? attachments : undefined,
       depth: 0,
       replies: [],
     };
@@ -162,6 +171,28 @@ export function useCommentTree<T = Record<string, unknown>>({
     );
   };
 
+  const voteComment = (id: string, direction: 'up' | 'down') => {
+    setTree((prev) =>
+      updateCommentInTree(prev, id, (c) => {
+        const currentScore = c.voteScore ?? 0;
+        const prevVote = c.userVote ?? null;
+        if (prevVote === direction) {
+          return {
+            ...c,
+            userVote: null,
+            voteScore: currentScore + (direction === 'up' ? -1 : 1),
+          };
+        }
+        const delta = prevVote === null ? (direction === 'up' ? 1 : -1) : direction === 'up' ? 2 : -2;
+        return {
+          ...c,
+          userVote: direction,
+          voteScore: currentScore + delta,
+        };
+      })
+    );
+  };
+
   const totalComments = useMemo(() => {
     function count(nodes: NormalizedComment<T>[]): number {
       return nodes.reduce((acc, node) => acc + 1 + (node.replies ? count(node.replies) : 0), 0);
@@ -179,6 +210,7 @@ export function useCommentTree<T = Record<string, unknown>>({
     editComment,
     deleteComment,
     reactToComment,
+    voteComment,
     pinComment,
     runOptimistic,
     totalComments,

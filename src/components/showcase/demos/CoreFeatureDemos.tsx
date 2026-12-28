@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { getFeatureForVersion } from '../../../data/versions';
 import { NestedComments, useCommentTree } from '../../../lib';
 import { CodeBlock } from '../CodeBlock';
+import { useDocsVersion } from '../DocsVersionProvider';
+import { useFeatureSubOption } from './useFeatureSubOption';
 import {
   Alert,
   Box,
@@ -280,19 +283,71 @@ export function CommentsFromDB() {
   );
 };
 
+const THREADING_OPTIONS = ['depth-collapse', 'anti-squish', 'reply-truncation'] as const;
+type ThreadingOption = (typeof THREADING_OPTIONS)[number];
+
+const THREADING_OPTION_META: Record<ThreadingOption, { label: string; summary: string }> = {
+  'depth-collapse': {
+    label: 'Depth & Collapse',
+    summary: 'Control nesting depth limits, thread guide lines, and initial expand/collapse state.',
+  },
+  'anti-squish': {
+    label: 'Anti-Squish Deep Replies',
+    summary: 'Prevent deep reply chains from squishing horizontally with indentMode and maxVisualDepth.',
+  },
+  'reply-truncation': {
+    label: 'Reply Truncation',
+    summary: 'Cap initially visible replies per thread and reveal remaining replies with "View X more replies".',
+  },
+};
+
 export const ThreadingNestingDemo: React.FC = () => {
+  const { version } = useDocsVersion();
+  const versionFeature = getFeatureForVersion(version, 'threading-nesting');
+  const availableOptions = useMemo(() => {
+    const ids = versionFeature?.subOptions?.map((o) => o.id as ThreadingOption) ?? [];
+    return ids.length > 0 ? ids : (['depth-collapse'] as ThreadingOption[]);
+  }, [versionFeature]);
+
+  const [rawActiveOption, selectOption] = useFeatureSubOption<ThreadingOption>(
+    'threading-nesting',
+    THREADING_OPTIONS,
+    'depth-collapse'
+  );
+  const activeOption = availableOptions.includes(rawActiveOption)
+    ? rawActiveOption
+    : availableOptions[0];
+
   const [enableNesting, setEnableNesting] = useState(true);
   const [maxDepth, setMaxDepth] = useState(2);
   const [showThreadLines, setShowThreadLines] = useState(true);
   const [defaultExpanded, setDefaultExpanded] = useState(true);
+  const [initialVisibleReplies, setInitialVisibleReplies] = useState<number>(1);
+  const [indentMode, setIndentMode] = useState<'capped' | 'flat-replies' | 'step'>('capped');
+  const [maxVisualDepth, setMaxVisualDepth] = useState(2);
 
   const { comments, addComment, reactToComment } = useCommentTree({
     initialData: STANDARD_DEMO_COMMENTS,
     currentUser: DEMO_USERS.admin,
   });
 
-  const liveCode = useMemo(
-    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+  const liveCode = useMemo(() => {
+    const configLines =
+      activeOption === 'depth-collapse'
+        ? `        enableNesting: ${enableNesting},
+        maxDepth: ${maxDepth},
+        showThreadLines: ${showThreadLines},
+        defaultExpanded: ${defaultExpanded},`
+        : activeOption === 'anti-squish'
+          ? `        enableNesting: true,
+        indentMode: '${indentMode}',
+        maxVisualDepth: ${maxVisualDepth},
+        showThreadLines: ${showThreadLines},`
+          : `        enableNesting: true,
+        initialVisibleReplies: ${initialVisibleReplies === 99 ? 'Infinity' : initialVisibleReplies},
+        defaultExpanded: true,`;
+
+    return `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
 
 const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
 
@@ -309,10 +364,7 @@ export function ThreadingExample() {
       comments={comments}
       currentUser={currentUser}
       config={{
-        enableNesting: ${enableNesting},
-        maxDepth: ${maxDepth},
-        showThreadLines: ${showThreadLines},
-        defaultExpanded: ${defaultExpanded},
+${configLines}
         linkifyUrls: true,
         enableBasicFormatting: true,
       }}
@@ -320,42 +372,113 @@ export function ThreadingExample() {
       onReactComment={({ id, emoji }) => reactToComment(id, emoji)}
     />
   );
-}`,
-    [enableNesting, maxDepth, showThreadLines, defaultExpanded]
-  );
+}`;
+  }, [activeOption, enableNesting, maxDepth, indentMode, maxVisualDepth, showThreadLines, defaultExpanded, initialVisibleReplies]);
 
   return (
     <Box>
+      <div className="mb-3">
+        <div className="flex flex-wrap gap-1.5 mb-1.5">
+          {availableOptions.map((opt) => (
+            <Button
+              key={opt}
+              size="small"
+              variant={activeOption === opt ? 'contained' : 'outlined'}
+              onClick={() => selectOption(opt)}
+            >
+              {THREADING_OPTION_META[opt].label}
+            </Button>
+          ))}
+        </div>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+          {THREADING_OPTION_META[activeOption].summary}
+        </Typography>
+      </div>
+
       <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2, display: 'flex', flexWrap: 'wrap', gap: 2.5, alignItems: 'center' }}>
-        <FormControlLabel
-          control={<Switch checked={enableNesting} onChange={(e) => setEnableNesting(e.target.checked)} size="small" />}
-          label="enableNesting"
-        />
-        <FormControlLabel
-          control={<Switch checked={showThreadLines} onChange={(e) => setShowThreadLines(e.target.checked)} size="small" />}
-          label="showThreadLines"
-        />
-        <FormControlLabel
-          control={<Switch checked={defaultExpanded} onChange={(e) => setDefaultExpanded(e.target.checked)} size="small" />}
-          label="defaultExpanded"
-        />
-        <Box sx={{ width: 160 }}>
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>
-            maxDepth: {maxDepth}
-          </Typography>
-          <Slider size="small" min={0} max={5} value={maxDepth} onChange={(_, v) => setMaxDepth(v as number)} />
-        </Box>
+        {activeOption === 'depth-collapse' && (
+          <>
+            <FormControlLabel
+              control={<Switch checked={enableNesting} onChange={(e) => setEnableNesting(e.target.checked)} size="small" />}
+              label="enableNesting"
+            />
+            <FormControlLabel
+              control={<Switch checked={showThreadLines} onChange={(e) => setShowThreadLines(e.target.checked)} size="small" />}
+              label="showThreadLines"
+            />
+            <FormControlLabel
+              control={<Switch checked={defaultExpanded} onChange={(e) => setDefaultExpanded(e.target.checked)} size="small" />}
+              label="defaultExpanded"
+            />
+            <Box sx={{ width: 160 }}>
+              <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                maxDepth: {maxDepth}
+              </Typography>
+              <Slider size="small" min={0} max={5} value={maxDepth} onChange={(_, v) => setMaxDepth(v as number)} />
+            </Box>
+          </>
+        )}
+
+        {activeOption === 'anti-squish' && (
+          <>
+            <FormControlLabel
+              control={<Switch checked={showThreadLines} onChange={(e) => setShowThreadLines(e.target.checked)} size="small" />}
+              label="showThreadLines"
+            />
+            <Box sx={{ width: 160 }}>
+              <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                maxVisualDepth: {maxVisualDepth}
+              </Typography>
+              <Slider size="small" min={1} max={5} value={maxVisualDepth} onChange={(_, v) => setMaxVisualDepth(v as number)} />
+            </Box>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(['capped', 'flat-replies', 'step'] as const).map((m) => (
+                <Button
+                  key={m}
+                  size="small"
+                  variant={indentMode === m ? 'contained' : 'outlined'}
+                  onClick={() => setIndentMode(m)}
+                >
+                  indentMode: {m}
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {activeOption === 'reply-truncation' && (
+          <Box sx={{ width: 220 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600 }}>
+              initialVisibleReplies: {initialVisibleReplies === 99 ? 'All' : initialVisibleReplies}
+            </Typography>
+            <Slider
+              size="small"
+              min={1}
+              max={4}
+              value={initialVisibleReplies === 99 ? 4 : initialVisibleReplies}
+              onChange={(_, v) => setInitialVisibleReplies((v as number) >= 4 ? 99 : (v as number))}
+            />
+          </Box>
+        )}
       </Paper>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
-          key={`exp-${defaultExpanded}`}
+          key={`exp-${activeOption}-${defaultExpanded}-${initialVisibleReplies}-${indentMode}`}
           comments={comments}
           currentUser={DEMO_USERS.admin}
           config={{
-            enableNesting,
-            maxDepth,
+            enableNesting: activeOption === 'depth-collapse' ? enableNesting : true,
+            maxDepth: activeOption === 'depth-collapse' ? maxDepth : 4,
+            indentMode: activeOption === 'anti-squish' ? indentMode : 'capped',
+            maxVisualDepth: activeOption === 'anti-squish' ? maxVisualDepth : 2,
             showThreadLines,
-            defaultExpanded,
+            defaultExpanded: activeOption === 'depth-collapse' ? defaultExpanded : true,
+            initialVisibleReplies:
+              activeOption === 'reply-truncation'
+                ? initialVisibleReplies === 99
+                  ? Infinity
+                  : initialVisibleReplies
+                : Infinity,
             linkifyUrls: true,
             enableBasicFormatting: true,
           }}
@@ -369,7 +492,7 @@ export function ThreadingExample() {
       </Paper>
       <CodeBlock
         code={liveCode}
-        title="ThreadingNestingConfig.tsx (with data & live params)"
+        title={`${THREADING_OPTION_META[activeOption].label} (${activeOption})`}
         maxHeightClassName="max-h-[420px] overflow-y-auto"
       />
     </Box>
@@ -532,24 +655,61 @@ export function FormattingExample() {
   );
 };
 
+const REACTION_OPTIONS = ['emoji-reactions', 'voting'] as const;
+type ReactionOption = (typeof REACTION_OPTIONS)[number];
+
+const REACTION_OPTION_META: Record<ReactionOption, { label: string; summary: string }> = {
+  'emoji-reactions': {
+    label: 'Emoji Reactions & Picker',
+    summary: 'Toggle reaction chips and the categorized emoji picker popover.',
+  },
+  voting: {
+    label: 'Upvotes / Downvotes',
+    summary: 'Configure Reddit/HN-style voting via voteMode: "none" | "upvote" | "updown".',
+  },
+};
+
 export const ReactionsDemo: React.FC = () => {
+  const { version } = useDocsVersion();
+  const versionFeature = getFeatureForVersion(version, 'reactions-emoji-picker');
+  const availableOptions = useMemo(() => {
+    const ids = versionFeature?.subOptions?.map((o) => o.id as ReactionOption) ?? [];
+    return ids.length > 0 ? ids : (['emoji-reactions'] as ReactionOption[]);
+  }, [versionFeature]);
+
+  const [rawActiveOption, selectOption] = useFeatureSubOption<ReactionOption>(
+    'reactions-emoji-picker',
+    REACTION_OPTIONS,
+    'emoji-reactions'
+  );
+  const activeOption = availableOptions.includes(rawActiveOption)
+    ? rawActiveOption
+    : availableOptions[0];
+
   const [enableReactions, setEnableReactions] = useState(true);
   const [enableEmojiPicker, setEnableEmojiPicker] = useState(true);
+  const [voteMode, setVoteMode] = useState<'none' | 'upvote' | 'updown'>('updown');
 
-  const { comments, reactToComment } = useCommentTree({
+  const { comments, reactToComment, voteComment } = useCommentTree({
     initialData: STANDARD_DEMO_COMMENTS.slice(0, 2),
     currentUser: DEMO_USERS.admin,
   });
 
-  const liveCode = useMemo(
-    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+  const liveCode = useMemo(() => {
+    const configLines =
+      activeOption === 'emoji-reactions'
+        ? `        enableReactions: ${enableReactions},
+        enableEmojiPicker: ${enableEmojiPicker},`
+        : `        voteMode: '${voteMode}',`;
+
+    return `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
 
 const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
 
 const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
 
 export function ReactionsExample() {
-  const { comments, reactToComment } = useCommentTree({
+  const { comments, reactToComment, voteComment } = useCommentTree({
     initialData: initialComments,
     currentUser,
   });
@@ -559,41 +719,83 @@ export function ReactionsExample() {
       comments={comments}
       currentUser={currentUser}
       config={{
-        enableReactions: ${enableReactions},
-        enableEmojiPicker: ${enableEmojiPicker},
+${configLines}
       }}
       onReactComment={({ id, emoji }) => reactToComment(id, emoji)}
+      onVoteComment={({ id, direction }) => voteComment(id, direction)}
     />
   );
-}`,
-    [enableReactions, enableEmojiPicker]
-  );
+}`;
+  }, [activeOption, enableReactions, enableEmojiPicker, voteMode]);
 
   return (
     <Box>
+      <div className="mb-3">
+        <div className="flex flex-wrap gap-1.5 mb-1.5">
+          {availableOptions.map((opt) => (
+            <Button
+              key={opt}
+              size="small"
+              variant={activeOption === opt ? 'contained' : 'outlined'}
+              onClick={() => selectOption(opt)}
+            >
+              {REACTION_OPTION_META[opt].label}
+            </Button>
+          ))}
+        </div>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+          {REACTION_OPTION_META[activeOption].summary}
+        </Typography>
+      </div>
+
       <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-        <FormControlLabel
-          control={<Switch checked={enableReactions} onChange={(e) => setEnableReactions(e.target.checked)} size="small" />}
-          label="enableReactions"
-        />
-        <FormControlLabel
-          control={<Switch checked={enableEmojiPicker} onChange={(e) => setEnableEmojiPicker(e.target.checked)} size="small" />}
-          label="enableEmojiPicker"
-        />
+        {activeOption === 'emoji-reactions' && (
+          <>
+            <FormControlLabel
+              control={<Switch checked={enableReactions} onChange={(e) => setEnableReactions(e.target.checked)} size="small" />}
+              label="enableReactions"
+            />
+            <FormControlLabel
+              control={<Switch checked={enableEmojiPicker} onChange={(e) => setEnableEmojiPicker(e.target.checked)} size="small" />}
+              label="enableEmojiPicker"
+            />
+          </>
+        )}
+        {activeOption === 'voting' && (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(['none', 'upvote', 'updown'] as const).map((mode) => (
+              <Button
+                key={mode}
+                size="small"
+                variant={voteMode === mode ? 'contained' : 'outlined'}
+                onClick={() => setVoteMode(mode)}
+              >
+                voteMode: {mode}
+              </Button>
+            ))}
+          </div>
+        )}
       </Paper>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={comments}
           currentUser={DEMO_USERS.admin}
-          config={{ enableReactions, enableEmojiPicker }}
+          config={{
+            enableReactions: activeOption === 'emoji-reactions' ? enableReactions : false,
+            enableEmojiPicker: activeOption === 'emoji-reactions' ? enableEmojiPicker : false,
+            voteMode: activeOption === 'voting' ? voteMode : 'none',
+          }}
           onReactComment={({ id, emoji }) => {
             reactToComment(id, emoji);
+          }}
+          onVoteComment={({ id, direction }) => {
+            voteComment(id, direction);
           }}
         />
       </Paper>
       <CodeBlock
         code={liveCode}
-        title="ReactionsConfig.tsx (with data & live params)"
+        title={`${REACTION_OPTION_META[activeOption].label} (${activeOption})`}
         maxHeightClassName="max-h-[420px] overflow-y-auto"
       />
     </Box>

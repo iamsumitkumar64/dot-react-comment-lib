@@ -43,10 +43,12 @@ export {
 export { useCommentTree } from './core/tree/use-comment-tree.hook';
 export type { UseCommentTreeOptions } from './core/tree/use-comment-tree.hook';
 export type {
+  CommentAttachment,
   CommentAuthor,
   CommentMentionUser,
   CommentReaction,
   CommentSortOption,
+  CommentVoteDirection,
   NormalizedComment,
 } from './core/types/comment.type';
 export type {

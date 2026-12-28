@@ -32,8 +32,8 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
   const versionOptions = SUPPORTED_VERSIONS.map((v) => ({
     value: v.version,
     label: v.shortLabel,
-    badge: v.isLatest ? 'Latest' : 'Deprecated',
-    muted: v.status === 'deprecated',
+    badge: v.status === 'latest' ? 'Latest' : v.status === 'supported' ? 'Active v3' : 'Stopped',
+    muted: v.status === 'eol',
   }));
 
   const navLinkClass = (active: boolean) =>

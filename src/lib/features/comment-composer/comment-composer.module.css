@@ -50,6 +50,59 @@
   margin-top: 4px;
 }
 
+.attachmentsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.attachmentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--drc-radius-sm);
+  border: 1px solid var(--drc-border);
+  background-color: var(--drc-surface-subtle);
+  font-size: 0.76rem;
+  color: var(--drc-text);
+  max-width: 100%;
+}
+
+.attachmentThumb {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.attachmentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 140px;
+}
+
+.attachmentRemove {
+  border: none;
+  background: transparent;
+  color: var(--drc-text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.attachmentRemove:hover {
+  color: var(--drc-danger);
+}
+
+.hiddenInput {
+  display: none;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -59,6 +112,13 @@
   padding-top: 8px;
   border-top: 1px solid var(--drc-border);
   gap: 8px;
+}
+
+.toolbarLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
 
 .emojiWrap {
@@ -85,6 +145,12 @@
   padding: 12px;
   font-size: 0.78rem;
   color: var(--drc-text-muted);
+}
+
+.charCount {
+  font-size: 0.72rem;
+  color: var(--drc-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {

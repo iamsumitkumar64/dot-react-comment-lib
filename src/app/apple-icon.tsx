@@ -17,49 +17,67 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #0A544E 0%, #109675 100%)',
-          borderRadius: 38,
+          background: 'linear-gradient(135deg, #243B53 0%, #486581 100%)',
+          borderRadius: 42,
         }}
       >
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            width: 120,
-            gap: 18,
+            width: 112,
+            gap: 24,
           }}
         >
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              background: 'rgba(255,255,255,0.96)',
-              borderRadius: 14,
-              padding: '14px 16px',
+              gap: 14,
             }}
           >
-            <div style={{ width: 16, height: 16, borderRadius: 999, background: '#0A544E' }} />
-            <div style={{ width: 58, height: 10, borderRadius: 999, background: 'rgba(10,84,78,0.72)' }} />
+            <div style={{ width: 24, height: 24, borderRadius: 999, background: '#FFFFFF' }} />
+            <div
+              style={{
+                width: 72,
+                height: 16,
+                borderRadius: 999,
+                background: 'rgba(255,255,255,0.92)',
+              }}
+            />
           </div>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               alignSelf: 'flex-end',
-              gap: 8,
-              background: 'rgba(255,255,255,0.92)',
-              borderRadius: 14,
-              padding: '12px 14px',
-              width: 82,
+              gap: 12,
+              width: 76,
             }}
           >
-            <div style={{ width: 14, height: 14, borderRadius: 999, background: '#10B981' }} />
-            <div style={{ width: 32, height: 9, borderRadius: 999, background: 'rgba(16,185,129,0.75)' }} />
+            <div
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 999,
+                background: '#0F172A',
+                border: '4px solid #FFFFFF',
+              }}
+            />
+            <div
+              style={{
+                width: 40,
+                height: 14,
+                borderRadius: 999,
+                background: 'rgba(255,255,255,0.82)',
+              }}
+            />
           </div>
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+    }
   );
 }

@@ -36,6 +36,9 @@ export function normalizeComment<T = Record<string, unknown>>(
   }
 
   const reactions = resolveValue(rawItem, map.reactionsKey, []) || [];
+  const voteScore = resolveValue(rawItem, map.voteScoreKey, undefined);
+  const userVote = resolveValue(rawItem, map.userVoteKey, undefined);
+  const attachments = resolveValue(rawItem, map.attachmentsKey, undefined);
   const isPinned = Boolean(resolveValue(rawItem, map.isPinnedKey, false));
   const replyCount = resolveValue(rawItem, map.replyCountKey, undefined);
 
@@ -54,6 +57,9 @@ export function normalizeComment<T = Record<string, unknown>>(
     deletedAt: deletedAt ? deletedAt : null,
     author,
     reactions: reactions as CommentReaction[],
+    voteScore: typeof voteScore === 'number' ? voteScore : undefined,
+    userVote: userVote ?? undefined,
+    attachments: Array.isArray(attachments) ? attachments : undefined,
     isPinned,
     depth: currentDepth,
     replyCount: typeof replyCount === 'number' ? replyCount : undefined,

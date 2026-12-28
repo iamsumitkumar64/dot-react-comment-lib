@@ -43,6 +43,9 @@ export const defaultFieldMapping: CommentFieldMapping<Record<string, unknown>> =
     };
   },
   reactionsKey: (item) => (Array.isArray(item.reactions) ? item.reactions : []),
+  voteScoreKey: (item) => (typeof (item.voteScore ?? item.vote_score) === 'number' ? Number(item.voteScore ?? item.vote_score) : undefined),
+  userVoteKey: (item) => (item.userVote ?? item.user_vote) as 'up' | 'down' | null | undefined,
+  attachmentsKey: (item) => (Array.isArray(item.attachments) ? item.attachments : undefined),
   isPinnedKey: (item) => Boolean(item.isPinned ?? item.is_pinned ?? item.pinned),
   replyCountKey: (item) => {
     const countObj = item._count as Record<string, unknown> | undefined;

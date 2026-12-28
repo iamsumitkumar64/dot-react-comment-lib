@@ -6,6 +6,48 @@
   margin-top: 6px;
 }
 
+.voteGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--drc-border);
+  background-color: var(--drc-surface-subtle);
+  margin-right: 4px;
+}
+
+.voteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--drc-text-muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 999px;
+  transition: color 120ms, background-color 120ms;
+}
+
+.voteBtn:hover {
+  background-color: var(--drc-surface-hover);
+  color: var(--drc-text);
+}
+
+.voteBtnActive {
+  color: var(--drc-accent);
+  background-color: var(--drc-accent-soft);
+}
+
+.voteScore {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--drc-text);
+  padding: 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 480px) {
   .actions {
     gap: 2px;

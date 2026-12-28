@@ -25,13 +25,18 @@ export function NestedComments<T = Record<string, unknown>>({
   onEditComment,
   onDeleteComment,
   onReactComment,
+  onVoteComment,
   onPinComment,
   onReportComment,
+  onUploadAttachment,
+  getCommentUrl,
+  onCopyLink,
   onSortChange,
   hasMore,
   isLoadingMore,
   onLoadMore,
   onLoadReplies,
+  onContinueThread,
   mentionUsers,
   onSearchMentions,
   onMentionClick,
@@ -84,6 +89,7 @@ export function NestedComments<T = Record<string, unknown>>({
         isLoadingMore={isLoadingMore}
         onLoadMore={onLoadMore}
         onLoadReplies={onLoadReplies}
+        onContinueThread={onContinueThread}
         mentionUsers={mentionUsers}
         onSearchMentions={onSearchMentions}
         onMentionClick={onMentionClick}
@@ -91,8 +97,12 @@ export function NestedComments<T = Record<string, unknown>>({
         onEditComment={onEditComment}
         onDeleteComment={onDeleteComment}
         onReactComment={onReactComment}
+        onVoteComment={onVoteComment}
         onPinComment={onPinComment}
         onReportComment={onReportComment}
+        onUploadAttachment={onUploadAttachment}
+        getCommentUrl={getCommentUrl}
+        onCopyLink={onCopyLink}
       >
         <CommentList />
       </CommentProvider>

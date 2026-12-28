@@ -16,6 +16,15 @@ interface CommentReaction {
     users?: (string | CommentAuthor)[];
     hasReacted?: boolean;
 }
+type CommentVoteDirection = 'up' | 'down' | null;
+interface CommentAttachment {
+    id: string;
+    url: string;
+    name: string;
+    mimeType?: string;
+    size?: number;
+    type?: 'image' | 'file';
+}
 interface CommentMentionUser {
     id: string;
     name: string;
@@ -32,6 +41,9 @@ interface NormalizedComment<TRaw = unknown> {
     deletedAt?: Date | string | number | null;
     author: CommentAuthor;
     reactions?: CommentReaction[];
+    voteScore?: number;
+    userVote?: CommentVoteDirection;
+    attachments?: CommentAttachment[];
     isPinned?: boolean;
     depth: number;
     replyCount?: number;
@@ -66,6 +78,9 @@ interface CommentFieldMapping<T = Record<string, unknown>> {
     authorAvatarKey?: KeyOrGetter<T, string | null | undefined>;
     authorRoleKey?: KeyOrGetter<T, string | null | undefined>;
     reactionsKey?: KeyOrGetter<T, CommentReaction[] | undefined>;
+    voteScoreKey?: KeyOrGetter<T, number | undefined>;
+    userVoteKey?: KeyOrGetter<T, CommentVoteDirection | undefined>;
+    attachmentsKey?: KeyOrGetter<T, CommentAttachment[] | undefined>;
     isPinnedKey?: KeyOrGetter<T, boolean | undefined>;
     replyCountKey?: KeyOrGetter<T, number | undefined>;
     repliesKey?: KeyOrGetter<T, T[] | undefined>;
@@ -178,14 +193,22 @@ interface CommentLabels {
     pinAction: string;
     unpinAction: string;
     reportAction: string;
+    copyLinkAction: string;
+    copiedLinkTag: string;
+    attachFileAction: string;
+    uploadingAttachment: string;
     editedTag: string;
     pinnedTag: string;
     deletedMessage: string;
+    replyingTo: (name: string) => string;
+    continueThread: string;
+    backToFullThread: string;
     loadMoreReplies: string;
     loadMoreComments: string;
     loadingMore: string;
     hideReplies: string;
     viewReplies: (count: number) => string;
+    showMoreReplies: (count: number) => string;
     noComments: string;
     searchPlaceholder: string;
     noSearchResults: string;
@@ -220,7 +243,10 @@ interface CommentCustomStyles {
     pinnedBadge?: CommentStyleValue;
     editedTag?: CommentStyleValue;
     commentBody?: CommentStyleValue;
+    attachmentsContainer?: CommentStyleValue;
     actionsContainer?: CommentStyleValue;
+    voteContainer?: CommentStyleValue;
+    voteButton?: CommentStyleValue;
     replyButton?: CommentStyleValue;
     editButton?: CommentStyleValue;
     deleteButton?: CommentStyleValue;
@@ -233,6 +259,7 @@ interface CommentCustomStyles {
     threadLine?: CommentStyleValue;
     collapseButton?: CommentStyleValue;
     repliesContainer?: CommentStyleValue;
+    footer?: CommentStyleValue;
     emptyState?: CommentStyleValue;
     deletedCommentText?: CommentStyleValue;
     loadMoreButton?: CommentStyleValue;
@@ -251,10 +278,12 @@ interface CommentClassNames {
     authorName?: string;
     authorBadge?: string;
     commentBody?: string;
+    attachments?: string;
     actions?: string;
     reactions?: string;
     threadLine?: string;
     replies?: string;
+    footer?: string;
     emptyState?: string;
     loadMoreButton?: string;
     searchInput?: string;
@@ -264,30 +293,49 @@ interface ComposerRenderProps {
     parentId?: string | null;
     placeholder?: string;
     isReply?: boolean;
-    onSubmit: (content: string) => Promise<boolean | void> | boolean | void;
+    onSubmit: (content: string, attachments?: CommentAttachment[]) => Promise<boolean | void> | boolean | void;
     onCancel?: () => void;
     autoFocus?: boolean;
 }
 interface CommentCustomRenderers<T = unknown> {
     avatar?: (author: CommentAuthor, comment: NormalizedComment<T>) => ReactNode;
+    authorBadge?: (author: CommentAuthor, comment: NormalizedComment<T>) => ReactNode;
     header?: (comment: NormalizedComment<T>, defaultHeader: ReactNode) => ReactNode;
     body?: (comment: NormalizedComment<T>, defaultBody: ReactNode) => ReactNode;
     actions?: (comment: NormalizedComment<T>, defaultActions: ReactNode) => ReactNode;
+    footer?: (comment: NormalizedComment<T>) => ReactNode;
     composer?: (props: ComposerRenderProps) => ReactNode;
+    composerToolbarExtra?: (props: {
+        parentId?: string | null;
+        isEdit?: boolean;
+    }) => ReactNode;
     emptyState?: () => ReactNode;
 }
 interface NestedCommentsConfig {
     enableNesting?: boolean;
     maxDepth?: number;
+    maxDepthBehavior?: 'hide-reply' | 'flatten';
+    indentMode?: 'capped' | 'flat-replies' | 'step';
+    maxVisualDepth?: number;
+    showReplyToContext?: 'deep' | 'always' | 'never';
+    continueThreadDepth?: number;
     indentSize?: number;
     showAvatars?: boolean;
     avatarShape?: 'circle' | 'rounded' | 'square';
     showThreadLines?: boolean;
     collapsible?: boolean;
     defaultExpanded?: boolean;
+    initialVisibleReplies?: number;
     enableReactions?: boolean;
     quickReactions?: string[];
     enableEmojiPicker?: boolean;
+    voteMode?: 'none' | 'upvote' | 'updown';
+    enableAttachments?: boolean;
+    maxAttachments?: number;
+    acceptedFileTypes?: string;
+    persistDrafts?: boolean;
+    draftKey?: string;
+    showCharacterCount?: boolean;
     softDeleteHandling?: 'placeholder' | 'hide';
     composerPosition?: 'top' | 'bottom' | 'both' | 'none';
     showSortControl?: boolean;
@@ -315,6 +363,7 @@ interface NestedCommentsProps<T = Record<string, unknown>> {
         content: string;
         parentId: string | null;
         parentComment?: NormalizedComment<T>;
+        attachments?: CommentAttachment[];
     }) => Promise<void> | void;
     onEditComment?: (data: {
         id: string;
@@ -332,6 +381,11 @@ interface NestedCommentsProps<T = Record<string, unknown>> {
         comment: NormalizedComment<T>;
         action: 'add' | 'remove';
     }) => Promise<void> | void;
+    onVoteComment?: (data: {
+        id: string;
+        direction: 'up' | 'down';
+        comment: NormalizedComment<T>;
+    }) => Promise<void> | void;
     onPinComment?: (data: {
         id: string;
         isPinned: boolean;
@@ -341,11 +395,19 @@ interface NestedCommentsProps<T = Record<string, unknown>> {
         id: string;
         comment: NormalizedComment<T>;
     }) => Promise<void> | void;
+    onUploadAttachment?: (file: File) => Promise<CommentAttachment>;
+    getCommentUrl?: (comment: NormalizedComment<T>) => string;
+    onCopyLink?: (data: {
+        id: string;
+        url: string;
+        comment: NormalizedComment<T>;
+    }) => void;
     onSortChange?: (sort: CommentSortOption) => void;
     hasMore?: boolean;
     isLoadingMore?: boolean;
     onLoadMore?: () => Promise<void> | void;
     onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+    onContinueThread?: (comment: NormalizedComment<T>) => void;
     mentionUsers?: CommentMentionUser[];
     onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
     onMentionClick?: (user: CommentMentionUser | string) => void;
@@ -375,6 +437,8 @@ interface CommentContextValue<T = unknown> {
     searchQuery: string;
     setSearchQuery: (query: string) => void;
     highlightedCommentId?: string | null;
+    focusedCommentId: string | null;
+    setFocusedCommentId: (id: string | null) => void;
     activeReplyId: string | null;
     setActiveReplyId: (id: string | null) => void;
     activeEditId: string | null;
@@ -386,15 +450,21 @@ interface CommentContextValue<T = unknown> {
     isLoadingMore?: boolean;
     onLoadMore?: () => Promise<void> | void;
     onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+    onContinueThread?: (comment: NormalizedComment<T>) => void;
     mentionUsers?: CommentMentionUser[];
     onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
     onMentionClick?: (user: CommentMentionUser | string) => void;
-    handleSubmitComment: (content: string, parentId?: string | null) => Promise<boolean>;
+    onUploadAttachment?: (file: File) => Promise<CommentAttachment>;
+    getCommentUrl?: (comment: NormalizedComment<T>) => string;
+    hasCopyLink: boolean;
+    handleSubmitComment: (content: string, parentId?: string | null, attachments?: CommentAttachment[]) => Promise<boolean>;
     handleEditComment: (id: string, content: string) => Promise<boolean>;
     handleDeleteComment: (id: string) => Promise<boolean>;
     handleReactComment: (id: string, emoji: string) => Promise<boolean>;
+    handleVoteComment: (id: string, direction: 'up' | 'down') => Promise<boolean>;
     handlePinComment: (id: string) => Promise<boolean>;
     handleReportComment: (id: string) => Promise<boolean>;
+    handleCopyLink: (id: string) => Promise<string | null>;
     formatDate: (date: Date | string | number) => string;
 }
 interface CommentProviderProps<T = unknown> {
@@ -417,13 +487,22 @@ interface CommentProviderProps<T = unknown> {
     isLoadingMore?: boolean;
     onLoadMore?: () => Promise<void> | void;
     onLoadReplies?: (parentComment: NormalizedComment<T>) => Promise<void> | void;
+    onContinueThread?: (comment: NormalizedComment<T>) => void;
     mentionUsers?: CommentMentionUser[];
     onSearchMentions?: (query: string) => Promise<CommentMentionUser[]> | CommentMentionUser[];
     onMentionClick?: (user: CommentMentionUser | string) => void;
+    onUploadAttachment?: (file: File) => Promise<CommentAttachment>;
+    getCommentUrl?: (comment: NormalizedComment<T>) => string;
+    onCopyLink?: (data: {
+        id: string;
+        url: string;
+        comment: NormalizedComment<T>;
+    }) => void;
     onSubmitComment?: (data: {
         content: string;
         parentId: string | null;
         parentComment?: NormalizedComment<T>;
+        attachments?: CommentAttachment[];
     }) => Promise<void> | void;
     onEditComment?: (data: {
         id: string;
@@ -440,6 +519,11 @@ interface CommentProviderProps<T = unknown> {
         comment: NormalizedComment<T>;
         action: 'add' | 'remove';
     }) => Promise<void> | void;
+    onVoteComment?: (data: {
+        id: string;
+        direction: 'up' | 'down';
+        comment: NormalizedComment<T>;
+    }) => Promise<void> | void;
     onPinComment?: (data: {
         id: string;
         isPinned: boolean;
@@ -451,7 +535,7 @@ interface CommentProviderProps<T = unknown> {
     }) => Promise<void> | void;
 }
 
-declare function CommentProvider<T = unknown>({ children, comments, currentUser, config: userConfig, permissions, labels: userLabels, styles, classes, renderers, formatDate, sortBy: controlledSortBy, onSortChange, searchQuery: controlledSearchQuery, onSearchChange, highlightedCommentId, hasMore, isLoadingMore, onLoadMore, onLoadReplies, mentionUsers, onSearchMentions, onMentionClick, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onPinComment, onReportComment, }: CommentProviderProps<T>): React__default.JSX.Element;
+declare function CommentProvider<T = unknown>({ children, comments, currentUser, config: userConfig, permissions, labels: userLabels, styles, classes, renderers, formatDate, sortBy: controlledSortBy, onSortChange, searchQuery: controlledSearchQuery, onSearchChange, highlightedCommentId, hasMore, isLoadingMore, onLoadMore, onLoadReplies, onContinueThread, mentionUsers, onSearchMentions, onMentionClick, onUploadAttachment, getCommentUrl, onCopyLink, onSubmitComment, onEditComment, onDeleteComment, onReactComment, onVoteComment, onPinComment, onReportComment, }: CommentProviderProps<T>): React__default.JSX.Element;
 declare function useCommentContext<T = unknown>(): CommentContextValue<T>;
 
 declare function getInitials(name?: string | null): string;
@@ -527,10 +611,11 @@ declare function useCommentTree<T = Record<string, unknown>>({ initialData, sche
     setTree: React.Dispatch<React.SetStateAction<NormalizedComment<T>[]>>;
     sortBy: CommentSortOption;
     setSortBy: React.Dispatch<React.SetStateAction<CommentSortOption>>;
-    addComment: (content: string, parentId?: string | null, author?: CommentAuthor) => NormalizedComment<T>;
+    addComment: (content: string, parentId?: string | null, author?: CommentAuthor, attachments?: CommentAttachment[]) => NormalizedComment<T>;
     editComment: (id: string, newContent: string) => void;
     deleteComment: (id: string, softDelete?: boolean) => void;
     reactToComment: (id: string, emoji: string, user?: CommentAuthor) => void;
+    voteComment: (id: string, direction: "up" | "down") => void;
     pinComment: (id: string) => void;
     runOptimistic: <R>(mutate: () => void, remoteAction?: () => Promise<R> | R) => Promise<R | undefined>;
     totalComments: number;
@@ -541,4 +626,4 @@ interface CommentValidationResult {
     error?: string;
 }
 
-export { type ChatEntityLike, type CommentAuthor, type CommentClassNames, type CommentContextValue, type CommentCustomRenderers, type CommentCustomStyles, type CommentFieldMapping, type CommentLabels, type CommentMentionUser, type CommentPermissions, CommentProvider, type CommentProviderProps, type CommentReaction, type CommentSchemaPreset, type CommentSortOption, type CommentStyleValue, type CommentToken, type CommentValidationResult, type ComposerRenderProps, type KeyOrGetter, type NestedCommentsConfig, type NestedCommentsProps, type NormalizedComment, type ParseCommentTokensOptions, type PrismaCommentLike, type RoomChatEntityLike, type SnakeCaseCommentLike, type SupabaseCommentLike, type TypeOrmCommentLike, type UseCommentTreeOptions, buildCommentTree, chatSchemaMapping, defaultConfig, defaultFieldMapping, defaultLabels, deleteCommentInTree, findCommentInTree, flattenCommentTree, formatRelativeTime, getInitials, insertCommentInTree, normalizeComment, parseCommentTokens, prismaSchemaMapping, resolveSchemaMapping, resolveValue, roomChatSchemaMapping, snakeCaseSchemaMapping, sortCommentTree, stringToColor, supabaseSchemaMapping, typeOrmSchemaMapping, updateCommentInTree, useCommentContext, useCommentTree };
+export { type ChatEntityLike, type CommentAttachment, type CommentAuthor, type CommentClassNames, type CommentContextValue, type CommentCustomRenderers, type CommentCustomStyles, type CommentFieldMapping, type CommentLabels, type CommentMentionUser, type CommentPermissions, CommentProvider, type CommentProviderProps, type CommentReaction, type CommentSchemaPreset, type CommentSortOption, type CommentStyleValue, type CommentToken, type CommentValidationResult, type CommentVoteDirection, type ComposerRenderProps, type KeyOrGetter, type NestedCommentsConfig, type NestedCommentsProps, type NormalizedComment, type ParseCommentTokensOptions, type PrismaCommentLike, type RoomChatEntityLike, type SnakeCaseCommentLike, type SupabaseCommentLike, type TypeOrmCommentLike, type UseCommentTreeOptions, buildCommentTree, chatSchemaMapping, defaultConfig, defaultFieldMapping, defaultLabels, deleteCommentInTree, findCommentInTree, flattenCommentTree, formatRelativeTime, getInitials, insertCommentInTree, normalizeComment, parseCommentTokens, prismaSchemaMapping, resolveSchemaMapping, resolveValue, roomChatSchemaMapping, snakeCaseSchemaMapping, sortCommentTree, stringToColor, supabaseSchemaMapping, typeOrmSchemaMapping, updateCommentInTree, useCommentContext, useCommentTree };

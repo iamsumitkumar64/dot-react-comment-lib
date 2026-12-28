@@ -8,6 +8,10 @@ export interface PlaygroundCapabilities {
   supportsLinkifyUrls: boolean;
   supportsPin: boolean;
   supportsFrameworkSwitcher?: boolean;
+  supportsVotes?: boolean;
+  supportsAttachments?: boolean;
+  supportsDrafts?: boolean;
+  supportsAntiSquish?: boolean;
   schemaPresets: string[];
   defaultSchema: string;
   installCommand: string;
@@ -18,7 +22,9 @@ export interface VersionMeta {
   label: string;
   shortLabel: string;
   isLatest: boolean;
-  status: 'latest' | 'deprecated';
+  status: 'latest' | 'supported' | 'eol';
+  publishedAt: string;
+  npmUrl: string;
   summary: string;
   runtimeNote?: string;
 }
