@@ -1,0 +1,19 @@
+:where(.drcThemeRoot) {
+  --drc-bg: transparent;
+  --drc-surface: #ffffff;
+  --drc-surface-subtle: #f8fafc;
+  --drc-surface-hover: #f1f5f9;
+  --drc-border: #e2e8f0;
+  --drc-border-focus: #6366f1;
+  --drc-text: #0f172a;
+  --drc-text-muted: #64748b;
+  --drc-accent: #4f46e5;
+  --drc-accent-contrast: #ffffff;
+  --drc-accent-soft: rgba(79, 70, 229, 0.1);
+  --drc-danger: #dc2626;
+  --drc-danger-soft: rgba(220, 38, 38, 0.08);
+  --drc-radius: 10px;
+  --drc-radius-sm: 6px;
+  --drc-font: inherit;
+  --drc-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}

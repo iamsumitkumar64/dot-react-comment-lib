@@ -1,9 +1,17 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Agent Instructions
 
-# This is NOT the Next.js you know
+Before doing any task, read [`docs/AGENTS.md`](./docs/AGENTS.md) and all documentation files in [`docs/`](./docs/) listed there:
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+- `docs/rules/must-keep-in-mind.md`
+- `docs/rules/ui-rules.md`
+- `docs/rules/folder-structure.md`
+- `docs/api-contracts.md`
+- `docs/feature-gap-analysis.md`
+- `docs/design/stitch-design.md`
+- `docs/design/stitch-replication-plan.md`
+- `docs/design/single-source-theme-plan.md`
+- `docs/releases/phase-1-core.md` through `docs/releases/phase-8-growth-scale.md`
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+## Feature Design Rules
+- **Clarify Before Implementing**: Before implementing any new feature, ask all necessary clarifying questions covering **who** (roles/permissions), **when** (triggers/lifecycle/constraints), and **how** (business logic, integrations, edge cases).
+- **Separate BFF Route & Thunk Per Status Change**: Always create a dedicated Next.js BFF route (e.g. `approve/route.ts`, `reject/route.ts`, `cancel/route.ts`) for each status-change action rather than a single generic status-change endpoint.

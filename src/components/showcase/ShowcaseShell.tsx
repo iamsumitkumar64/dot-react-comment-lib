@@ -1,60 +1,40 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import {
-  getDocsBasePath,
-  getVersionBundle,
-  LATEST_VERSION,
-  SUPPORTED_VERSIONS,
-} from '../../data/versions';
-import { useSiteTheme } from './SiteThemeProvider';
+import { usePathname } from 'next/navigation';
+import { getVersionBundle, SUPPORTED_VERSIONS } from '../../data/versions';
 import { BrandLogo } from './BrandLogo';
+import { useDocsVersion } from './DocsVersionProvider';
+import { useSiteTheme } from './SiteThemeProvider';
+import shellStyles from './ShowcaseShell.module.css';
 import { StyledSelect } from './StyledSelect';
-
-const PATH_PREFIX_TO_VERSION: Record<string, string> = {
-  v1: '1.0.0',
-  'v1.0.2': '1.0.2',
-  v2: '2.0.0',
-};
 
 export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
-  const router = useRouter();
   const { mode, toggleMode } = useSiteTheme();
+  const { version: activeVersion, setVersion } = useDocsVersion();
+  const [drawerPath, setDrawerPath] = useState<string | null>(null);
+  const drawerOpen = drawerPath === pathname;
 
-  const segments = pathname.split('/').filter(Boolean);
-  const activeVersion = PATH_PREFIX_TO_VERSION[segments[0] ?? ''] ?? LATEST_VERSION;
   const activeBundle = getVersionBundle(activeVersion);
-  const isVersionedRoute = Boolean(PATH_PREFIX_TO_VERSION[segments[0] ?? '']);
-  const basePath = isVersionedRoute ? getDocsBasePath(activeVersion) : '';
   const firstFeatureSlug = activeBundle.features[0]?.slug ?? 'schema-adapters';
 
-  const handleVersionChange = (targetVersion: string) => {
-    const targetBase = getDocsBasePath(targetVersion);
-    const targetBundle = getVersionBundle(targetVersion);
-    const targetFirstSlug = targetBundle.features[0]?.slug ?? 'schema-adapters';
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerPath(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
 
-    if (pathname.includes('/features/')) {
-      const currentSlug = segments[segments.length - 1];
-      const hasSlug = targetBundle.features.some((f) => f.slug === currentSlug);
-      router.push(`${targetBase}/features/${hasSlug ? currentSlug : targetFirstSlug}`);
-      return;
-    }
-
-    if (pathname.endsWith('/references')) {
-      router.push(`${targetBase}/references`);
-      return;
-    }
-
-    if (pathname.endsWith('/playground')) {
-      router.push(`${targetBase}/playground`);
-      return;
-    }
-
-    router.push(`${targetBase}/features/${targetFirstSlug}`);
-  };
+  const versionOptions = SUPPORTED_VERSIONS.map((v) => ({
+    value: v.version,
+    label: v.shortLabel,
+    badge: v.isLatest ? 'Latest' : 'Deprecated',
+    muted: v.status === 'deprecated',
+  }));
 
   const navLinkClass = (active: boolean) =>
     `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
@@ -64,63 +44,68 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Sticky Glassmorphic Header */}
-      <header className="sticky top-0 z-50 h-16 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-[var(--shadow-card)]">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-          {/* Brand + Version Switcher */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 no-underline text-inherit">
-              <BrandLogo size={32} className="shrink-0 shadow-sm rounded-lg" />
-              <span className="font-bold tracking-tight text-xs sm:text-base whitespace-nowrap truncate">
-                dot-react-comment-lib
-              </span>
+    <div className={shellStyles.shell}>
+      <header className={shellStyles.header}>
+        <div className={shellStyles.headerInner}>
+          <div className={shellStyles.brandGroup}>
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerPath(pathname)}
+              className={shellStyles.hamburger}
+            >
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+
+            <Link href="/" className={shellStyles.brandLink}>
+              <BrandLogo size={30} className="shrink-0 shadow-sm rounded-lg" />
+              <span className={shellStyles.brandTitle}>dot-react-comment-lib</span>
             </Link>
-            <StyledSelect
-              ariaLabel="Select documentation version"
-              variant="pill"
-              value={activeVersion}
-              onChange={handleVersionChange}
-              menuClassName="min-w-[180px]"
-              options={SUPPORTED_VERSIONS.map((v) => ({
-                value: v.version,
-                label: v.label,
-              }))}
-            />
+
+            <div className={shellStyles.desktopVersionWrap}>
+              <StyledSelect
+                ariaLabel="Select documentation version"
+                variant="pill"
+                value={activeVersion}
+                onChange={setVersion}
+                menuClassName="min-w-[210px]"
+                options={versionOptions}
+              />
+            </div>
           </div>
 
-          {/* Navigation */}
-          <nav className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Link href="/" className={`${navLinkClass(pathname === '/')} text-xs sm:text-sm px-2 sm:px-3`}>
+          <nav className={shellStyles.desktopNav}>
+            <Link href="/" className={navLinkClass(pathname === '/')}>
               Directory
             </Link>
             <Link
-              href={`${basePath}/features/${firstFeatureSlug}`}
-              className={`hidden md:inline-flex ${navLinkClass(pathname.includes('/features'))}`}
+              href={`/features/${firstFeatureSlug}`}
+              className={navLinkClass(pathname.includes('/features'))}
             >
               Docs
             </Link>
-            <Link
-              href={`${basePath}/references`}
-              className={`${navLinkClass(pathname.endsWith('/references'))} text-xs sm:text-sm px-2 sm:px-3`}
-            >
-              <span className="sm:hidden">Themes</span>
-              <span className="hidden sm:inline">References ({activeBundle.references.length})</span>
+            <Link href="/references" className={navLinkClass(pathname.endsWith('/references'))}>
+              References ({activeBundle.references.length})
             </Link>
             <Link
-              href={`${basePath}/playground`}
-              className="ml-0.5 sm:ml-1 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
+              href="/playground"
+              className="ml-1 px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity no-underline"
             >
               Playground
             </Link>
 
-            <div className="h-5 w-px bg-[var(--border-subtle)] mx-1 hidden sm:block" />
+            <div className="h-5 w-px bg-[var(--border-subtle)] mx-1" />
 
             <a
               href="https://www.npmjs.com/package/dot-react-comment-lib"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex px-2 py-1 rounded-md text-xs font-mono font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="px-2 py-1 rounded-md text-xs font-mono font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] no-underline"
             >
               npm
             </a>
@@ -128,7 +113,7 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
               href="https://github.com/iamsumitkumar64/dot-react-comment-lib"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex px-2 py-1 rounded-md text-xs font-mono font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="px-2 py-1 rounded-md text-xs font-mono font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] no-underline"
             >
               GitHub
             </a>
@@ -142,13 +127,122 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
               {mode === 'dark' ? '☀️' : '🌙'}
             </button>
           </nav>
+
+          <div className={shellStyles.mobileRightActions}>
+            <Link
+              href="/playground"
+              className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--accent)] text-white no-underline"
+            >
+              Playground
+            </Link>
+            <button
+              type="button"
+              onClick={toggleMode}
+              aria-label="Toggle color theme"
+              className="w-8 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center text-sm cursor-pointer"
+            >
+              {mode === 'dark' ? '☀️' : '🌙'}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      {drawerOpen && (
+        <>
+          <div
+            className={shellStyles.drawerBackdrop}
+            onClick={() => setDrawerPath(null)}
+            aria-hidden="true"
+          />
+          <aside
+            className={shellStyles.drawer}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+          >
+            <div className={shellStyles.drawerHeader}>
+              <div className="flex items-center gap-2 min-w-0">
+                <BrandLogo size={26} />
+                <span className="font-bold text-sm truncate">dot-react-comment-lib</span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setDrawerPath(null)}
+                className={shellStyles.drawerClose}
+              >
+                ✕
+              </button>
+            </div>
 
-      {/* Structured Footer */}
+            <div className={shellStyles.drawerSectionLabel}>Documentation Version</div>
+            <StyledSelect
+              ariaLabel="Select documentation version"
+              value={activeVersion}
+              onChange={(val) => {
+                setVersion(val);
+              }}
+              className="w-full"
+              menuClassName="w-full"
+              options={versionOptions}
+            />
+
+            <div className={shellStyles.drawerSectionLabel}>Navigation</div>
+            <nav className={shellStyles.drawerNav}>
+              <Link
+                href="/"
+                onClick={() => setDrawerPath(null)}
+                className={`${shellStyles.drawerLink} ${pathname === '/' ? shellStyles.drawerLinkActive : ''}`}
+              >
+                <span>Feature Directory</span>
+              </Link>
+              <Link
+                href={`/features/${firstFeatureSlug}`}
+                onClick={() => setDrawerPath(null)}
+                className={`${shellStyles.drawerLink} ${pathname.includes('/features') ? shellStyles.drawerLinkActive : ''}`}
+              >
+                <span>Feature Docs ({activeBundle.features.length})</span>
+              </Link>
+              <Link
+                href="/references"
+                onClick={() => setDrawerPath(null)}
+                className={`${shellStyles.drawerLink} ${pathname.endsWith('/references') ? shellStyles.drawerLinkActive : ''}`}
+              >
+                <span>Theme References ({activeBundle.references.length})</span>
+              </Link>
+              <Link
+                href="/playground"
+                onClick={() => setDrawerPath(null)}
+                className={`${shellStyles.drawerLink} ${pathname.endsWith('/playground') ? shellStyles.drawerLinkActive : ''}`}
+              >
+                <span>Live Playground</span>
+              </Link>
+            </nav>
+
+            <div className={shellStyles.drawerFooter}>
+              <a
+                href="https://www.npmjs.com/package/dot-react-comment-lib"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 text-center py-2 rounded-lg text-xs font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] no-underline"
+              >
+                npm
+              </a>
+              <a
+                href="https://github.com/iamsumitkumar64/dot-react-comment-lib"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 text-center py-2 rounded-lg text-xs font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] no-underline"
+              >
+                GitHub
+              </a>
+            </div>
+          </aside>
+        </>
+      )}
+
+      <main className={shellStyles.main}>{children}</main>
+
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-16 py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
@@ -164,10 +258,10 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
             <Link href="/" className="hover:text-[var(--text-primary)]">
               Feature Directory
             </Link>
-            <Link href={`${basePath}/references`} className="hover:text-[var(--text-primary)]">
+            <Link href="/references" className="hover:text-[var(--text-primary)]">
               {activeBundle.references.length} Theme References
             </Link>
-            <Link href={`${basePath}/playground`} className="hover:text-[var(--text-primary)]">
+            <Link href="/playground" className="hover:text-[var(--text-primary)]">
               Live Playground
             </Link>
             <a
@@ -176,7 +270,7 @@ export const ShowcaseShell: React.FC<{ children: React.ReactNode }> = ({ childre
               rel="noopener noreferrer"
               className="hover:text-[var(--text-primary)]"
             >
-              npm Package
+              NPM Package
             </a>
             <a
               href="https://github.com/iamsumitkumar64/dot-react-comment-lib"

@@ -18,7 +18,7 @@ export interface VersionMeta {
   label: string;
   shortLabel: string;
   isLatest: boolean;
-  status: 'latest' | 'legacy';
+  status: 'latest' | 'deprecated';
   summary: string;
   runtimeNote?: string;
 }

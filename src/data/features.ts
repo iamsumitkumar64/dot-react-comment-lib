@@ -45,58 +45,54 @@ export const INTEGRATION_LEVELS: IntegrationLevel[] = [
 export const FEATURES: FeatureDefinition[] = [
   {
     slug: 'framework-adapters',
-    title: 'Works With Any UI Framework',
+    title: 'Zero-Dependency CSS Token Themes',
     category: 'Styling & Renderers',
     level: 'Zero-Config',
-    badge: 'New in v2.0.0',
+    badge: 'CSS Modules + --drc-*',
     summary:
-      'Works out-of-the-box with zero UI libraries installed—or plug in MUI, HeroUI, Ant Design, or Tailwind.',
+      'Works out-of-the-box with zero UI libraries installed—customize via --drc-* CSS custom properties, Tailwind classes, or headless hooks.',
     useCases: [
-      'Use directly in Tailwind, Next.js, or plain React with no MUI required.',
-      'Plug in Ant Design or HeroUI in 3 lines using uiAdapter.',
-      'Keep existing MUI apps working via dot-react-comment-lib/mui.',
+      'Use directly in Tailwind, Next.js, or plain React with zero external UI dependencies.',
+      'Override --drc-* CSS variables on any container to match your brand palette and border radius.',
+      'Build a completely custom UI using dot-react-comment-lib/headless.',
     ],
     propsUsed: [
-      'uiAdapter',
-      'dot-react-comment-lib/mui',
-      'dot-react-comment-lib/heroui',
-      'dot-react-comment-lib/antd',
+      'style',
+      'styles',
+      'classes',
+      'dot-react-comment-lib',
       'dot-react-comment-lib/headless',
     ],
     edgeCases: [
       {
-        scenario: 'Default (no uiAdapter)',
-        behavior: 'Uses clean built-in HTML + CSS variables. Nothing extra to install.',
+        scenario: 'Default (zero-config)',
+        behavior: 'Uses scoped CSS Modules and --drc-* design tokens. Nothing extra to install.',
         configOrProp: '<NestedComments comments={comments} />',
       },
       {
-        scenario: 'Existing MUI app with SxProps',
-        behavior: 'Import from dot-react-comment-lib/mui and keep your existing styles unchanged.',
-        configOrProp: "from 'dot-react-comment-lib/mui'",
+        scenario: 'Custom headless UI',
+        behavior: 'Import useCommentTree and CommentProvider from dot-react-comment-lib/headless.',
+        configOrProp: "from 'dot-react-comment-lib/headless'",
       },
     ],
-    defaultCode: `// 1. Zero-Dependency Default (Tailwind / Plain CSS / Any Framework)
+    defaultCode: `// 1. Zero-Dependency Default (Tailwind / CSS Modules / Any React App)
 import { NestedComments } from 'dot-react-comment-lib';
 
 <NestedComments comments={comments} currentUser={currentUser} />
 
-// 2. Ant Design Integration
-import { Button, Input, Select, Avatar, Tag, Modal } from 'antd';
-import { createAntdAdapter } from 'dot-react-comment-lib/antd';
+// 2. Theme via --drc-* CSS Custom Properties
+<NestedComments
+  comments={comments}
+  currentUser={currentUser}
+  style={{
+    '--drc-accent': '#4f46e5',
+    '--drc-radius': '12px',
+    '--drc-surface': '#ffffff',
+  } as React.CSSProperties}
+/>
 
-const antdAdapter = createAntdAdapter({ Button, Input, Select, Avatar, Tag, Modal });
-<NestedComments comments={comments} uiAdapter={antdAdapter} />
-
-// 3. HeroUI Integration
-import { Button, Textarea, Input, Avatar, Chip } from '@heroui/react';
-import { createHeroUIAdapter } from 'dot-react-comment-lib/heroui';
-
-const herouiAdapter = createHeroUIAdapter({ Button, Textarea, Input, Avatar, Chip });
-<NestedComments comments={comments} uiAdapter={herouiAdapter} />
-
-// 4. Backward-Compatible MUI Integration
-import { NestedComments as MuiComments } from 'dot-react-comment-lib/mui';
-<MuiComments comments={comments} styles={{ commentItem: { p: 2, borderRadius: 2 } }} />`,
+// 3. Headless Mode (Bring Your Own UI)
+import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless';`,
   },
   {
     slug: 'schema-adapters',
@@ -108,7 +104,7 @@ import { NestedComments as MuiComments } from 'dot-react-comment-lib/mui';
       'Map flat database rows or pre-nested trees from TypeORM, Prisma, Supabase, or custom APIs without transforming your backend payload.',
     useCases: [
       'Connecting directly to TypeORM (`uuid`, `message_parent_uuid`, `message`), Prisma (`id`, `parentId`, `_count`), or Supabase (`parent_id`, `profiles`) responses.',
-      'Gradually migrating legacy `schema="room-chat"` usages to `schema="typeorm"` without breaking existing code.',
+      'Gradually migrating legacy `schema="room-chat"` usages to `schema="chat"` or `schema="typeorm"` without breaking existing code.',
       'Handling custom enterprise APIs using `CommentFieldMapping` with key names or getter functions.',
     ],
     propsUsed: ['schema', 'comments', 'resolveSchemaMapping', 'CommentFieldMapping'],
@@ -120,7 +116,7 @@ import { NestedComments as MuiComments } from 'dot-react-comment-lib/mui';
       },
       {
         scenario: 'Legacy `schema="room-chat"` prop',
-        behavior: 'Continues to work seamlessly as an alias for `schema="typeorm"`.',
+        behavior: 'Deprecated alias for `schema="chat"` / `schema="typeorm"`. Logs a dev warning.',
         configOrProp: 'schema="room-chat"',
       },
       {
@@ -479,7 +475,7 @@ await runOptimistic(
     level: 'Advanced',
     badge: 'Full Slot Control',
     summary:
-      'Style any UI slot with CSS styles, Tailwind classes, i18n labels, custom renderers, or MUI sx (via /mui).',
+      'Style any UI slot with CSSProperties `styles`, Tailwind/CSS `classes`, i18n `labels`, and custom `renderers`.',
     useCases: [
       'Matching your design system (rounded bubbles, minimal borders, brand accent colors) via `styles`.',
       'Translating all UI strings and validation messages into Spanish, French, Hindi, or any language via `labels`.',
@@ -502,7 +498,7 @@ await runOptimistic(
   comments={comments}
   labels={{ title: 'Discussion', postButton: 'Publish' }}
   styles={{
-    commentItem: { p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider' },
+    commentItem: { padding: 12, borderRadius: 8, border: '1px solid #e2e8f0' },
     composerSubmitButton: { borderRadius: 99 },
   }}
   renderers={{

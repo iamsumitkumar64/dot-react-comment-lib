@@ -1,19 +1,10 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import Paper from '@mui/material/Paper';
-import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
-import CodeRoundedIcon from '@mui/icons-material/CodeRounded';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import { NestedComments, useCommentTree } from '../../lib/mui';
-import { ReferencePreset } from '../../data/referencePresets';
-import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './demos/sampleData';
+import React, { useMemo, useState, type CSSProperties } from 'react';
+import { NestedComments, useCommentTree } from '../../lib';
+import type { ReferencePreset } from '../../data/referencePresets';
 import { CodeBlock } from './CodeBlock';
+import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './demos/sampleData';
 
 export interface ReferencePresetCardProps {
   preset: ReferencePreset;
@@ -44,47 +35,21 @@ function buildFullPresetCode(
   hasOverride: boolean
 ): string {
   const componentName = `${toPascalCase(preset.id)}Comments`;
-  const paletteObj: Record<string, unknown> = {
-    mode: preset.muiMode,
-    primary: { main: preset.primaryColor },
-    background: {
-      paper: preset.paperBg,
-      default: preset.paperBg,
-    },
-  };
-  if (preset.textColor) {
-    paletteObj.text = { primary: preset.textColor };
-  }
-
   const labelsProp = preset.labels
-    ? `\n          labels={${indentBlock(JSON.stringify(preset.labels, null, 2), 10)}}`
+    ? `\n        labels={${indentBlock(JSON.stringify(preset.labels, null, 2), 8)}}`
     : '';
-
-  const overrideNote = hasOverride
-    ? ' // Includes active gallery overrides'
-    : '';
+  const overrideNote = hasOverride ? ' // Includes active gallery overrides' : '';
 
   return `// ${preset.name} (${preset.group})
 // ${preset.description}
 import React from 'react';
-import Box from '@mui/material/Box';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
 
-// 1. Scoped MUI theme controlling mode, primary accent, and surface colors
-const scopedTheme = createTheme({
-  palette: ${indentBlock(JSON.stringify(paletteObj, null, 2), 2)},
-  typography: {
-    fontFamily: 'inherit',
-  },
-});
-
-// 2. Sample current user & initial threaded comments
 const currentUser = {
   id: 'u1',
   name: 'Aarav Sharma',
   role: 'Admin',
-  avatar: 'https://i.pravatar.cc/150?img=11',
+  avatarUrl: 'https://i.pravatar.cc/150?img=11',
 };
 
 const initialComments = [
@@ -95,33 +60,27 @@ const initialComments = [
     createdAt: '2025-02-14T10:30:00.000Z',
     author: currentUser,
     isPinned: true,
-    reactions: [{ emoji: '👍', count: 4, userIds: ['u2', 'u3'] }],
+    reactions: [{ emoji: '👍', count: 4, hasReacted: false }],
   },
 ];
 
 export function ${componentName}() {
-  // 3. Optimistic comment tree state (add, reply, react)
   const { comments, addComment, reactToComment } = useCommentTree({
     initialData: initialComments,
     currentUser,
   });
 
   return (
-    <ThemeProvider theme={scopedTheme}>
-      {/* 4. Outer container styling */}
-      <Box sx={${indentBlock(JSON.stringify(preset.wrapperSx, null, 2), 6)}}>
-        <NestedComments
-          comments={comments}
-          currentUser={currentUser}
-          // 5. Feature & layout configuration${overrideNote}
-          config={${indentBlock(JSON.stringify(mergedConfig, null, 2), 10)}}
-          // 6. Slot-level sx overrides for this preset
-          styles={${indentBlock(JSON.stringify(preset.styles, null, 2), 10)}}${labelsProp}
-          onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
-          onReactComment={({ id, emoji }) => reactToComment(id, emoji)}
-        />
-      </Box>
-    </ThemeProvider>
+    <div style={${indentBlock(JSON.stringify(preset.wrapperStyle, null, 2), 4)}}>
+      <NestedComments
+        comments={comments}
+        currentUser={currentUser}${overrideNote}
+        config={${indentBlock(JSON.stringify(mergedConfig, null, 2), 8)}}
+        styles={${indentBlock(JSON.stringify(preset.styles, null, 2), 8)}}${labelsProp}
+        onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
+        onReactComment={({ id, emoji }) => reactToComment(id, emoji)}
+      />
+    </div>
   );
 }`;
 }
@@ -139,28 +98,15 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
     currentUser: DEMO_USERS.admin,
   });
 
-  const scopedTheme = useMemo(
+  const scopedVars: CSSProperties = useMemo(
     () =>
-      createTheme({
-        palette: {
-          mode: preset.muiMode,
-          primary: { main: preset.primaryColor },
-          background: {
-            paper: preset.paperBg,
-            default: preset.paperBg,
-          },
-          ...(preset.textColor
-            ? {
-                text: {
-                  primary: preset.textColor,
-                },
-              }
-            : {}),
-        },
-        typography: {
-          fontFamily: 'inherit',
-        },
-      }),
+      ({
+        '--drc-accent': preset.primaryColor,
+        '--drc-surface': preset.paperBg,
+        '--drc-text': preset.textColor || (preset.colorScheme === 'dark' ? '#f8fafc' : '#0f172a'),
+        '--drc-text-muted': preset.colorScheme === 'dark' ? '#94a3b8' : '#64748b',
+        '--drc-border': preset.colorScheme === 'dark' ? 'rgba(148, 163, 184, 0.25)' : '#e2e8f0',
+      }) as CSSProperties,
     [preset]
   );
 
@@ -184,110 +130,76 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
   }, [preset, mergedConfig, globalEnableNesting, globalEnableReactions, globalShowAvatars]);
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        minWidth: 0,
-        borderRadius: 3,
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        bgcolor: 'background.paper',
-      }}
-    >
-      {/* Card Header */}
-      <Box
-        sx={{
-          p: 2.25,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 1.5,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Box sx={{ flex: 1, minWidth: 220 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, flexWrap: 'wrap' }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.05rem' }}>
-              {preset.name}
-            </Typography>
-            <Chip
-              label={preset.group}
-              size="small"
-              color="primary"
-              variant="outlined"
-              sx={{ height: 21, fontSize: '0.7rem', fontWeight: 600 }}
-            />
-          </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+    <div className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col">
+      <div className="p-3 sm:p-4 border-b border-[var(--border-subtle)] flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex-1 min-w-0 w-full sm:w-auto">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <h3 className="font-bold text-base m-0 text-[var(--text-primary)]">{preset.name}</h3>
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[var(--accent)] text-[var(--accent)]">
+              {preset.group}
+            </span>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
             {preset.description}
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
-        {/* Swatches + View Toggle */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             {preset.swatches.map((hex, i) => (
-              <Tooltip key={i} title={hex} arrow>
-                <Box
-                  sx={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: '50%',
-                    bgcolor: hex,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                  }}
-                />
-              </Tooltip>
+              <span
+                key={i}
+                title={hex}
+                className="w-3.5 h-3.5 rounded-full border border-[var(--border-subtle)] inline-block"
+                style={{ backgroundColor: hex }}
+              />
             ))}
-          </Box>
+          </div>
 
-          <Box sx={{ display: 'flex', gap: 0.5 }}>
-            <Button
-              size="small"
-              variant={view === 'preview' ? 'contained' : 'outlined'}
-              startIcon={<VisibilityOutlinedIcon fontSize="small" />}
+          <div className="flex gap-1">
+            <button
+              type="button"
               onClick={() => setView('preview')}
-              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, boxShadow: 'none' }}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                view === 'preview'
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                  : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-subtle)]'
+              }`}
             >
               Live
-            </Button>
-            <Button
-              size="small"
-              variant={view === 'code' ? 'contained' : 'outlined'}
-              startIcon={<CodeRoundedIcon fontSize="small" />}
+            </button>
+            <button
+              type="button"
               onClick={() => setView('code')}
-              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, boxShadow: 'none' }}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
+                view === 'code'
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                  : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-subtle)]'
+              }`}
             >
               Code
-            </Button>
-          </Box>
-        </Box>
-      </Box>
+            </button>
+          </div>
+        </div>
+      </div>
 
-      {/* Card Body: Live Scoped Preview OR Code */}
-      <Box sx={{ p: 2, flex: 1, minWidth: 0 }}>
+      <div className="p-4 flex-1 min-w-0">
         {view === 'preview' ? (
-          <ThemeProvider theme={scopedTheme}>
-            <Box sx={preset.wrapperSx}>
-              <NestedComments
-                comments={comments}
-                currentUser={DEMO_USERS.admin}
-                config={mergedConfig}
-                styles={preset.styles}
-                labels={preset.labels}
-                onSubmitComment={({ content, parentId }) => {
-                  addComment(content, parentId);
-                }}
-                onReactComment={({ id, emoji }) => {
-                  reactToComment(id, emoji);
-                }}
-              />
-            </Box>
-          </ThemeProvider>
+          <div style={{ ...preset.wrapperStyle, ...scopedVars }}>
+            <NestedComments
+              comments={comments}
+              currentUser={DEMO_USERS.admin}
+              config={mergedConfig}
+              styles={preset.styles}
+              labels={preset.labels}
+              onSubmitComment={({ content, parentId }) => {
+                addComment(content, parentId);
+              }}
+              onReactComment={({ id, emoji }) => {
+                reactToComment(id, emoji);
+              }}
+            />
+          </div>
         ) : (
           <CodeBlock
             code={liveCodeExample}
@@ -295,7 +207,7 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
             maxHeightClassName="max-h-[440px] overflow-y-auto"
           />
         )}
-      </Box>
-    </Paper>
+      </div>
+    </div>
   );
 };

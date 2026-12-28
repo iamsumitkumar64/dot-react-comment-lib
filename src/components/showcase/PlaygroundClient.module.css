@@ -1,0 +1,133 @@
+.pageWrap {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.headerControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobileToggleBtn {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 96px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mainCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.previewCard {
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .pageWrap {
+    padding: 24px 16px;
+  }
+
+  .headerRow {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .mobileToggleBtn {
+    display: flex;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .sidebar {
+    position: static;
+    padding: 16px;
+  }
+
+  .sidebarCollapsed {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .previewCard {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .headerControls {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .pageWrap {
+    padding: 16px 12px;
+  }
+
+  .previewCard {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pageWrap {
+    padding: 12px 10px;
+  }
+
+  .previewCard {
+    padding: 10px;
+  }
+}

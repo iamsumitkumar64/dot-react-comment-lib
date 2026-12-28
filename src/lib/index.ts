@@ -1,25 +1,22 @@
 'use client';
 
-// Main Universal Component (Zero MUI / Zero UI Framework Dependencies)
-export { UniversalNestedComments as NestedComments } from './ui/default/components/UniversalNestedComments';
-export { DefaultCommentList as CommentList } from './ui/default/components/DefaultCommentList';
-export { DefaultCommentItem as CommentItem } from './ui/default/components/DefaultCommentItem';
-export type { DefaultCommentItemProps as CommentItemProps } from './ui/default/components/DefaultCommentItem';
-export { DefaultCommentComposer as CommentComposer } from './ui/default/components/DefaultCommentComposer';
-export type { DefaultCommentComposerProps as CommentComposerProps } from './ui/default/components/DefaultCommentComposer';
-export { DefaultCommentAvatar as CommentAvatar } from './ui/default/components/DefaultCommentAvatar';
-export type { DefaultCommentAvatarProps as CommentAvatarProps } from './ui/default/components/DefaultCommentAvatar';
-export { DefaultCommentActions as CommentActions } from './ui/default/components/DefaultCommentActions';
-export type { DefaultCommentActionsProps as CommentActionsProps } from './ui/default/components/DefaultCommentActions';
-export { DefaultEmojiReactionPicker as EmojiReactionPicker } from './ui/default/components/DefaultEmojiReactionPicker';
-export type { DefaultEmojiReactionPickerProps as EmojiReactionPickerProps } from './ui/default/components/DefaultEmojiReactionPicker';
-export { DefaultThreadConnector as ThreadConnector } from './ui/default/components/DefaultThreadConnector';
-export type { DefaultThreadConnectorProps as ThreadConnectorProps } from './ui/default/components/DefaultThreadConnector';
-export { DefaultMentionPopover as MentionPopover } from './ui/default/components/DefaultMentionPopover';
-export type { DefaultMentionPopoverProps as MentionPopoverProps } from './ui/default/components/DefaultMentionPopover';
-export { DEFAULT_COMMENTS_CSS } from './ui/default/defaultStyles';
-export { defaultUIAdapter, resolveUIAdapter } from './ui/default/primitives';
-export { renderUniversalTokens } from './ui/default/formatTokens';
+export { CommentActions } from './features/comment-actions';
+export type { CommentActionsProps } from './features/comment-actions/comment-actions.type';
+export { CommentAvatar } from './features/comment-avatar';
+export type { CommentAvatarProps } from './features/comment-avatar/comment-avatar.type';
+export { CommentComposer } from './features/comment-composer';
+export type { CommentComposerProps } from './features/comment-composer/comment-composer.type';
+export { MentionPopover } from './features/comment-composer/mention-popover';
+export type { MentionPopoverProps } from './features/comment-composer/mention-popover/mention-popover.type';
+export { CommentItem } from './features/comment-item';
+export type { CommentItemProps } from './features/comment-item/comment-item.type';
+export { CommentList } from './features/comment-list';
+export { EmojiReactionPicker } from './features/comment-reactions';
+export type { EmojiReactionPickerProps } from './features/comment-reactions/comment-reactions.type';
+export { NestedComments } from './features/nested-comments';
+export { ThreadConnector } from './features/thread-connector';
+export type { ThreadConnectorProps } from './features/thread-connector/thread-connector.type';
+export { renderCommentTokens } from './core/formatting/render-tokens.helper';
+export type { RenderTokensOptions } from './core/formatting/render-tokens.helper';
 
-// Re-export all headless hooks, context, schema adapters, utilities, and types
 export * from './headless';

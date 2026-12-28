@@ -1,0 +1,190 @@
+.item {
+  padding: 12px 0;
+  border-radius: var(--drc-radius-sm);
+  transition: background-color 250ms;
+  min-width: 0;
+}
+
+.itemHighlighted {
+  background-color: var(--drc-accent-soft);
+  padding: 12px;
+  border-left: 3px solid var(--drc-accent);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.authorName {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--drc-text);
+  word-break: break-word;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border: 1px solid var(--drc-border);
+  background-color: var(--drc-surface-subtle);
+  color: var(--drc-text-muted);
+}
+
+.chipActive {
+  background-color: var(--drc-accent-soft);
+  border-color: var(--drc-accent);
+  color: var(--drc-accent);
+}
+
+.pinnedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.timestamp {
+  font-size: 0.75rem;
+  color: var(--drc-text-muted);
+}
+
+.body {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--drc-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.deletedText {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--drc-text-muted);
+}
+
+.link {
+  color: var(--drc-accent);
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.mention {
+  display: inline;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: none;
+  background-color: var(--drc-accent-soft);
+  color: var(--drc-accent);
+  font-weight: 600;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--drc-surface-hover);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84em;
+  word-break: break-word;
+}
+
+.replyComposerWrap {
+  margin-top: 10px;
+}
+
+.collapseWrap {
+  margin-top: 6px;
+}
+
+.threadWrap {
+  position: relative;
+  margin-top: 8px;
+  min-width: 0;
+}
+
+.loadMoreWrap {
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .item {
+    padding: 10px 0;
+  }
+
+  .row {
+    gap: 10px;
+  }
+
+  .header {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .itemHighlighted {
+    padding: 10px;
+  }
+
+  .row {
+    gap: 8px;
+  }
+
+  .authorName {
+    font-size: 0.85rem;
+  }
+
+  .body {
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .chip {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .item {
+    padding: 8px 0;
+  }
+
+  .row {
+    gap: 6px;
+  }
+
+  .header {
+    gap: 4px;
+  }
+
+  .timestamp {
+    font-size: 0.7rem;
+  }
+
+  .body {
+    font-size: 0.83rem;
+  }
+}

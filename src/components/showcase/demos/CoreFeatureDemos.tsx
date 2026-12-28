@@ -1,16 +1,18 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Paper from '@mui/material/Paper';
-import Slider from '@mui/material/Slider';
-import Switch from '@mui/material/Switch';
-import Typography from '@mui/material/Typography';
 import { NestedComments, useCommentTree } from '../../../lib';
 import { CodeBlock } from '../CodeBlock';
+import {
+  Alert,
+  Box,
+  Button,
+  FormControlLabel,
+  Paper,
+  Slider,
+  Switch,
+  Typography,
+} from './DemoPrimitives';
 import {
   DEMO_MENTION_USERS,
   DEMO_USERS,

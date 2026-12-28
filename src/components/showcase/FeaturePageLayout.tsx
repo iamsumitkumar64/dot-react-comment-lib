@@ -7,12 +7,12 @@ import {
   getDocsBasePath,
   getFeatureForVersion,
   getVersionBundle,
-  LATEST_VERSION,
 } from '../../data/versions';
 import { CATEGORY_EMOJI } from './FeatureCard';
 import { CodeBlock } from './CodeBlock';
+import { useDocsVersion } from './DocsVersionProvider';
 import { EdgeCaseList } from './EdgeCaseList';
-import { DemoMuiTheme } from './SiteThemeProvider';
+import layoutStyles from './FeaturePageLayout.module.css';
 import { VersionBanner } from './VersionBanner';
 import { StyledSelect } from './StyledSelect';
 
@@ -24,13 +24,15 @@ export interface FeaturePageLayoutProps {
 
 export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
   slug,
-  version = LATEST_VERSION,
+  version,
   children,
 }) => {
   const router = useRouter();
   const [copiedImport, setCopiedImport] = useState(false);
+  const { version: contextVersion } = useDocsVersion();
+  const activeVersion = version ?? contextVersion;
 
-  const bundle = getVersionBundle(version);
+  const bundle = getVersionBundle(activeVersion);
   const basePath = getDocsBasePath(bundle.meta.version);
   const features = bundle.features;
   const feature = getFeatureForVersion(bundle.meta.version, slug);
@@ -49,10 +51,10 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start">
+    <div className={layoutStyles.pageWrap}>
+      <div className={layoutStyles.layoutGrid}>
         {/* Left Sticky Docs Sidebar */}
-        <aside className="hidden lg:block sticky top-24 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] max-h-[calc(100vh-7rem)] overflow-y-auto">
+        <aside className={layoutStyles.sidebar}>
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3 px-2">
             <span>All Features ({features.length})</span>
             <span className="font-mono text-[10px] text-[var(--accent)]">
@@ -93,11 +95,11 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
         </aside>
 
         {/* Main Content */}
-        <div className="min-w-0 space-y-8">
+        <div className={layoutStyles.mainCol}>
           <VersionBanner version={bundle.meta.version} latestHref={`/features/${slug}`} />
 
           {/* Mobile Feature Switcher */}
-          <div className="lg:hidden">
+          <div className={layoutStyles.mobileFeatureSwitcher}>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
               Jump to Feature ({features.length}) · {bundle.meta.shortLabel}
             </label>
@@ -114,7 +116,7 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
           </div>
 
           {/* Breadcrumb & Header */}
-          <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className={layoutStyles.headerCard}>
             <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-3">
               <Link href="/" className="hover:text-[var(--text-primary)]">
                 Directory
@@ -198,8 +200,8 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
           {/* 2. Live Interactive Studio */}
           <section>
             <h2 className="text-base font-bold mb-3">Try It Live</h2>
-            <div className="p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-              <DemoMuiTheme>{children}</DemoMuiTheme>
+            <div className={layoutStyles.studioBox}>
+              {children}
             </div>
           </section>
 

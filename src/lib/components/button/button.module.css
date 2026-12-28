@@ -1,0 +1,88 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: var(--drc-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms, opacity 150ms;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sm {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+}
+
+.md {
+  font-size: 0.85rem;
+  padding: 7px 14px;
+}
+
+.primary {
+  background-color: var(--drc-accent);
+  color: var(--drc-accent-contrast);
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.secondary {
+  background-color: var(--drc-surface);
+  color: var(--drc-text);
+  border-color: var(--drc-border);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--drc-surface-hover);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--drc-text-muted);
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: var(--drc-surface-hover);
+  color: var(--drc-text);
+}
+
+.danger {
+  background-color: var(--drc-danger);
+  color: #ffffff;
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 480px) {
+  .sm {
+    font-size: 0.74rem;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .md {
+    font-size: 0.82rem;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .sm {
+    font-size: 0.72rem;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+}

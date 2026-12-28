@@ -1,0 +1,37 @@
+.root {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: clip;
+  font-family: var(--drc-font);
+  color: var(--drc-text);
+  background-color: var(--drc-bg);
+}
+
+@media (max-width: 768px) {
+  .root {
+    --drc-indent-responsive: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .root {
+    --drc-indent-responsive: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .root {
+    --drc-indent-responsive: 10px;
+    font-size: 0.94rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .root {
+    --drc-indent-responsive: 8px;
+    font-size: 0.9rem;
+  }
+}

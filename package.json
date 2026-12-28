@@ -1,7 +1,7 @@
 {
   "name": "dot-react-comment-lib",
-  "version": "2.0.0",
-  "description": "Framework-agnostic, ultra-customizable nested threaded comments for React & Next.js. Zero UI dependencies out-of-the-box; works with Tailwind, HeroUI, Ant Design, MUI, and more.",
+  "version": "3.0.0",
+  "description": "Zero-dependency, ultra-customizable nested threaded comments for React & Next.js using CSS Modules and --drc-* design tokens.",
   "homepage": "https://dot-react-comment-lib.vercel.app",
   "repository": {
     "type": "git",
@@ -37,36 +37,6 @@
         "default": "./dist/headless.js"
       }
     },
-    "./mui": {
-      "import": {
-        "types": "./dist/mui.d.mts",
-        "default": "./dist/mui.mjs"
-      },
-      "require": {
-        "types": "./dist/mui.d.ts",
-        "default": "./dist/mui.js"
-      }
-    },
-    "./antd": {
-      "import": {
-        "types": "./dist/antd.d.mts",
-        "default": "./dist/antd.mjs"
-      },
-      "require": {
-        "types": "./dist/antd.d.ts",
-        "default": "./dist/antd.js"
-      }
-    },
-    "./heroui": {
-      "import": {
-        "types": "./dist/heroui.d.mts",
-        "default": "./dist/heroui.mjs"
-      },
-      "require": {
-        "types": "./dist/heroui.d.ts",
-        "default": "./dist/heroui.js"
-      }
-    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -79,21 +49,18 @@
     "react-comments",
     "nextjs",
     "tailwind",
-    "heroui",
-    "antd",
+    "css-modules",
     "headless",
     "framework-agnostic",
-    "mui",
-    "material-ui",
     "comments",
     "nested-comments",
     "threaded-comments",
     "discussion",
     "forum",
     "emoji-picker",
-    "react-hook-form",
     "typeorm",
     "prisma",
+    "supabase",
     "comment-tree"
   ],
   "author": {
@@ -110,40 +77,14 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.0.0 || ^4.0.0 || ^5.0.0",
     "@vercel/analytics": "^2.0.1",
-    "emoji-picker-react": "^4.19.1",
-    "react-hook-form": "^7.50.0",
-    "zod": "^3.23.0"
+    "emoji-picker-react": "^4.19.1"
   },
   "peerDependencies": {
-    "@emotion/react": "^11.0.0",
-    "@emotion/styled": "^11.0.0",
-    "@mui/icons-material": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0",
-    "@mui/material": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^9.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
-  "peerDependenciesMeta": {
-    "@mui/material": {
-      "optional": true
-    },
-    "@mui/icons-material": {
-      "optional": true
-    },
-    "@emotion/react": {
-      "optional": true
-    },
-    "@emotion/styled": {
-      "optional": true
-    }
-  },
   "devDependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.3.1",
-    "@mui/material": "^9.3.1",
-    "@mui/material-nextjs": "^9.6.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -156,7 +97,6 @@
     "react-dom": "19.2.8",
     "tailwindcss": "^4",
     "tsup": "^8.5.1",
-    "typescript": "^5",
-    "yaml": "^2.9.1"
+    "typescript": "^5"
   }
 }

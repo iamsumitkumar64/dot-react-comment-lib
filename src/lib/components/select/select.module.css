@@ -1,0 +1,103 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 140px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--drc-border);
+  border-radius: var(--drc-radius-sm);
+  background-color: var(--drc-surface);
+  color: var(--drc-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms;
+}
+
+.trigger:hover {
+  background-color: var(--drc-surface-subtle);
+}
+
+.trigger:focus {
+  outline: none;
+  border-color: var(--drc-border-focus);
+}
+
+.chevron {
+  transition: transform 150ms;
+  flex-shrink: 0;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  min-width: 100%;
+  max-width: calc(100vw - 24px);
+  z-index: 60;
+  background-color: var(--drc-surface);
+  border: 1px solid var(--drc-border);
+  border-radius: var(--drc-radius-sm);
+  box-shadow: var(--drc-shadow);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--drc-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  background-color: var(--drc-surface-hover);
+}
+
+.optionActive {
+  background-color: var(--drc-accent-soft);
+  color: var(--drc-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .wrap {
+    width: 100%;
+  }
+
+  .trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .menu {
+    left: 0;
+    right: 0;
+  }
+}

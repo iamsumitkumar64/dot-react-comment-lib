@@ -3,12 +3,10 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CommentSortOption, NestedComments, useCommentTree } from '../../lib';
-import { antdThemeVars } from '../../lib/antd';
-import { herouiThemeVars } from '../../lib/heroui';
-import { NestedComments as MuiNestedComments } from '../../lib/mui';
-import { getVersionBundle, LATEST_VERSION } from '../../data/versions';
-import { DemoMuiTheme } from './SiteThemeProvider';
+import { getVersionBundle } from '../../data/versions';
 import { CodeBlock } from './CodeBlock';
+import { useDocsVersion } from './DocsVersionProvider';
+import pgStyles from './PlaygroundClient.module.css';
 import { StyledSelect } from './StyledSelect';
 import { VersionBanner } from './VersionBanner';
 import {
@@ -21,10 +19,10 @@ export interface PlaygroundClientProps {
   version?: string;
 }
 
-export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({
-  version = LATEST_VERSION,
-}) => {
-  const bundle = getVersionBundle(version);
+export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({ version }) => {
+  const { version: contextVersion } = useDocsVersion();
+  const activeVersion = version ?? contextVersion;
+  const bundle = getVersionBundle(activeVersion);
   const caps = bundle.playground;
   const [roleKey, setRoleKey] = useState<'admin' | 'author' | 'guest'>('admin');
   const [enableNesting, setEnableNesting] = useState(true);
@@ -37,7 +35,8 @@ export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({
   const [showSearchControl, setShowSearchControl] = useState(caps.supportsSearchControl);
   const [sortBy, setSortBy] = useState<CommentSortOption>('newest');
   const [activeTab, setActiveTab] = useState<'split' | 'preview' | 'code'>('split');
-  const [uiFramework, setUiFramework] = useState<'default' | 'mui' | 'heroui' | 'antd'>('default');
+  const [themePreset, setThemePreset] = useState<'default' | 'indigo' | 'emerald' | 'slate'>('default');
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   const currentUser = DEMO_USERS[roleKey];
 
@@ -77,22 +76,19 @@ export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({
     const mentionUsersDecl = caps.supportsMentions ? `\nconst mentionUsers = ${mentionUsersJson};\n` : '';
     const mentionUsersProp = caps.supportsMentions ? `\n      mentionUsers={mentionUsers}` : '';
 
-    const frameworkImport =
-      caps.supportsFrameworkSwitcher && uiFramework === 'mui'
-        ? `import { NestedComments, useCommentTree } from 'dot-react-comment-lib/mui';`
-        : caps.supportsFrameworkSwitcher && uiFramework === 'heroui'
-          ? `import { Button, Textarea, Input, Avatar, Chip } from '@heroui/react';\nimport { NestedComments, useCommentTree } from 'dot-react-comment-lib';\nimport { createHeroUIAdapter, herouiThemeVars } from 'dot-react-comment-lib/heroui';\n\nconst uiAdapter = createHeroUIAdapter({ Button, Textarea, Input, Avatar, Chip });`
-          : caps.supportsFrameworkSwitcher && uiFramework === 'antd'
-            ? `import { Button, Input, Select, Avatar, Tag, Modal } from 'antd';\nimport { NestedComments, useCommentTree } from 'dot-react-comment-lib';\nimport { createAntdAdapter, antdThemeVars } from 'dot-react-comment-lib/antd';\n\nconst uiAdapter = createAntdAdapter({ Button, Input, Select, Avatar, Tag, Modal });`
-            : `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';`;
+    const themeVarsMap: Record<'indigo' | 'emerald' | 'slate', Record<string, string>> = {
+      indigo: { '--drc-accent': '#4f46e5', '--drc-radius': '12px' },
+      emerald: { '--drc-accent': '#059669', '--drc-radius': '14px' },
+      slate: { '--drc-accent': '#0f172a', '--drc-radius': '6px' },
+    };
 
     const adapterProp =
-      caps.supportsFrameworkSwitcher && (uiFramework === 'heroui' || uiFramework === 'antd')
-        ? `\n      uiAdapter={uiAdapter}\n      style={${uiFramework === 'heroui' ? 'herouiThemeVars' : 'antdThemeVars'}}`
+      caps.supportsFrameworkSwitcher && themePreset !== 'default'
+        ? `\n      style={${JSON.stringify(themeVarsMap[themePreset])} as React.CSSProperties}`
         : '';
 
     return `// ${caps.installCommand}
-${frameworkImport}
+import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
 
 const currentUser = ${userSnippet};
 ${mentionUsersDecl}
@@ -146,11 +142,11 @@ ${configLines}
     enableMentions,
     enableBasicFormatting,
     showSearchControl,
-    uiFramework,
+    themePreset,
   ]);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div className={pgStyles.pageWrap}>
       <VersionBanner version={bundle.meta.version} latestHref="/playground" />
 
       <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-3">
@@ -163,27 +159,26 @@ ${configLines}
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">
+      <div className={pgStyles.headerRow}>
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Interactive Playground ({bundle.meta.shortLabel})
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
-            Toggle any preference on the left and copy the exact live-synced JSX code on the right.
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+            Toggle any preference and copy the exact live-synced JSX code.
           </p>
         </div>
-        <div className="flex items-center gap-2 self-start">
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold">
+        <div className={pgStyles.headerControls}>
+          <div className="inline-flex flex-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold">
             {(['split', 'preview', 'code'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1.5 rounded-lg capitalize cursor-pointer transition-colors ${
-                  activeTab === tab
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg capitalize cursor-pointer transition-colors ${activeTab === tab
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
               >
                 {tab === 'split' ? 'Preview + Code' : tab}
               </button>
@@ -200,32 +195,43 @@ ${configLines}
                 }))
               )
             }
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] cursor-pointer"
+            className="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] cursor-pointer"
           >
             ↺ Reset Comments
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-6 items-start">
-        {/* Sticky Controls Panel */}
-        <aside className="lg:sticky lg:top-24 p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
+      <button
+        type="button"
+        onClick={() => setMobileControlsOpen((o) => !o)}
+        aria-expanded={mobileControlsOpen}
+        className={pgStyles.mobileToggleBtn}
+      >
+        <span>🎛️ Live Configuration</span>
+        <span>{mobileControlsOpen ? 'Hide ▲' : 'Show ▼'}</span>
+      </button>
+
+      <div className={pgStyles.grid}>
+        <aside
+          className={`${pgStyles.sidebar} ${!mobileControlsOpen ? pgStyles.sidebarCollapsed : ''}`}
+        >
           <h2 className="text-sm font-bold">Live Configuration</h2>
 
           {caps.supportsFrameworkSwitcher && (
             <div>
               <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                UI Framework (<code className="font-mono">uiAdapter</code>)
+                CSS Token Theme (<code className="font-mono">--drc-*</code>)
               </label>
               <StyledSelect
-                ariaLabel="Select UI framework"
-                value={uiFramework}
-                onChange={(val) => setUiFramework(val as 'default' | 'mui' | 'heroui' | 'antd')}
+                ariaLabel="Select CSS token theme"
+                value={themePreset}
+                onChange={(val) => setThemePreset(val as 'default' | 'indigo' | 'emerald' | 'slate')}
                 options={[
                   { value: 'default', label: 'Zero-Dep Default' },
-                  { value: 'mui', label: 'Material UI (mui)' },
-                  { value: 'heroui', label: 'HeroUI (heroui)' },
-                  { value: 'antd', label: 'Ant Design (antd)' },
+                  { value: 'indigo', label: 'Indigo Rounded' },
+                  { value: 'emerald', label: 'Emerald Soft' },
+                  { value: 'slate', label: 'Slate Sharp' },
                 ]}
               />
             </div>
@@ -305,14 +311,12 @@ ${configLines}
                       aria-checked={checked}
                       aria-label={label as string}
                       onClick={() => (setter as (v: boolean) => void)(!checked)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                        checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'
-                      }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'
+                        }`}
                     >
                       <span
-                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                          checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
-                        }`}
+                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                          }`}
                       />
                     </button>
                   </div>
@@ -322,82 +326,42 @@ ${configLines}
         </aside>
 
         {/* Live Component + Live Generated Code */}
-        <div className="space-y-6 min-w-0">
+        <div className={pgStyles.mainCol}>
           {activeTab !== 'code' && (
-            <div className="p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] min-w-0">
-              <DemoMuiTheme>
-                {caps.supportsFrameworkSwitcher && uiFramework === 'mui' ? (
-                  <MuiNestedComments
-                    comments={comments}
-                    currentUser={currentUser}
-                    mentionUsers={DEMO_MENTION_USERS}
-                    config={{
-                      enableNesting,
-                      maxDepth,
-                      showAvatars,
-                      showThreadLines,
-                      enableReactions,
-                      enableMentions,
-                      enableBasicFormatting,
-                      showSearchControl,
-                      linkifyUrls: true,
-                      sortBy,
-                    }}
-                    permissions={{
-                      canReply: (_, u) => u?.role !== 'Guest',
-                      canReact: (_, u) => u?.role !== 'Guest',
-                      canEdit: (c, u) => c.author.id === u?.id,
-                      canDelete: (c, u) => u?.role === 'Admin' || c.author.id === u?.id,
-                      canPin: (_, u) => u?.role === 'Admin',
-                    }}
-                    onSubmitComment={({ content, parentId }) => {
-                      addComment(content, parentId, currentUser);
-                    }}
-                    onEditComment={({ id, content }) => {
-                      editComment(id, content);
-                    }}
-                    onDeleteComment={({ id }) => {
-                      deleteComment(id, true);
-                    }}
-                    onReactComment={({ id, emoji }) => {
-                      reactToComment(id, emoji, currentUser);
-                    }}
-                    onPinComment={({ id }) => {
-                      pinComment(id);
-                    }}
-                  />
-                ) : (
-                  <NestedComments
-                    comments={comments}
-                    currentUser={currentUser}
-                    mentionUsers={DEMO_MENTION_USERS}
-                    style={
-                      caps.supportsFrameworkSwitcher && uiFramework === 'heroui'
-                        ? herouiThemeVars
-                        : caps.supportsFrameworkSwitcher && uiFramework === 'antd'
-                          ? antdThemeVars
+            <div className={pgStyles.previewCard}>
+                <NestedComments
+                  comments={comments}
+                  currentUser={currentUser}
+                  mentionUsers={DEMO_MENTION_USERS}
+                  style={
+                    caps.supportsFrameworkSwitcher && themePreset === 'indigo'
+                      ? ({ '--drc-accent': '#4f46e5', '--drc-radius': '12px' } as React.CSSProperties)
+                      : caps.supportsFrameworkSwitcher && themePreset === 'emerald'
+                        ? ({ '--drc-accent': '#059669', '--drc-radius': '14px' } as React.CSSProperties)
+                        : caps.supportsFrameworkSwitcher && themePreset === 'slate'
+                          ? ({ '--drc-accent': '#0f172a', '--drc-radius': '6px' } as React.CSSProperties)
                           : undefined
-                    }
-                    config={{
-                      enableNesting,
-                      maxDepth,
-                      showAvatars,
-                      showThreadLines,
-                      enableReactions,
-                      enableMentions,
-                      enableBasicFormatting,
-                      showSearchControl,
-                      linkifyUrls: true,
-                      sortBy,
-                    }}
-                    permissions={{
-                      canReply: (_, u) => u?.role !== 'Guest',
-                      canReact: (_, u) => u?.role !== 'Guest',
-                      canEdit: (c, u) => c.author.id === u?.id,
-                      canDelete: (c, u) => u?.role === 'Admin' || c.author.id === u?.id,
-                      canPin: (_, u) => u?.role === 'Admin',
-                    }}
-                    onSubmitComment={({ content, parentId }) => {
+                  }
+                  config={{
+                    enableNesting,
+                    maxDepth,
+                    showAvatars,
+                    showThreadLines,
+                    enableReactions,
+                    enableMentions,
+                    enableBasicFormatting,
+                    showSearchControl,
+                    linkifyUrls: true,
+                    sortBy,
+                  }}
+                  permissions={{
+                    canReply: (_, u) => u?.role !== 'Guest',
+                    canReact: (_, u) => u?.role !== 'Guest',
+                    canEdit: (c, u) => c.author.id === u?.id,
+                    canDelete: (c, u) => u?.role === 'Admin' || c.author.id === u?.id,
+                    canPin: (_, u) => u?.role === 'Admin',
+                  }}
+                  onSubmitComment={({ content, parentId }) => {
                       addComment(content, parentId, currentUser);
                     }}
                     onEditComment={({ id, content }) => {
@@ -413,8 +377,6 @@ ${configLines}
                       pinComment(id);
                     }}
                   />
-                )}
-              </DemoMuiTheme>
             </div>
           )}
 

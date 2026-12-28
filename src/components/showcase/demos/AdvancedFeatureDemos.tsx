@@ -1,14 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Paper from '@mui/material/Paper';
-import Switch from '@mui/material/Switch';
-import { NestedComments, useCommentTree } from '../../../lib/mui';
+import { NestedComments, useCommentTree } from '../../../lib';
 import { CodeBlock } from '../CodeBlock';
+import { Alert, Box, Button, FormControlLabel, Paper, Switch } from './DemoPrimitives';
 import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './sampleData';
 
 export const PermissionsDemo: React.FC = () => {
@@ -277,21 +272,21 @@ export const PaginationDemo: React.FC = () => {
         },
         ...(extraRepliesLoaded
           ? [
-              {
-                id: 'pg-1-r2',
-                parentId: 'pg-1',
-                content: 'Lazy-loaded reply #2!',
-                createdAt: '2025-02-14T09:10:00.000Z',
-                author: DEMO_USERS.member,
-              },
-              {
-                id: 'pg-1-r3',
-                parentId: 'pg-1',
-                content: 'Lazy-loaded reply #3!',
-                createdAt: '2025-02-14T09:15:00.000Z',
-                author: DEMO_USERS.admin,
-              },
-            ]
+            {
+              id: 'pg-1-r2',
+              parentId: 'pg-1',
+              content: 'Lazy-loaded reply #2!',
+              createdAt: '2025-02-14T09:10:00.000Z',
+              author: DEMO_USERS.member,
+            },
+            {
+              id: 'pg-1-r3',
+              parentId: 'pg-1',
+              content: 'Lazy-loaded reply #3!',
+              createdAt: '2025-02-14T09:15:00.000Z',
+              author: DEMO_USERS.admin,
+            },
+          ]
           : []),
       ],
     },
@@ -464,9 +459,8 @@ export function CustomStylesExample() {
       currentUser={currentUser}
       config={{ showAvatars: ${showAvatars}, avatarShape: 'rounded' }}
       labels={{ title: 'Community Discussion', postButton: 'Publish' }}
-      styles={${
-        roundedBubble
-          ? `{
+      styles={${roundedBubble
+        ? `{
         commentItem: {
           p: 1.5,
           borderRadius: 2.5,
@@ -476,7 +470,7 @@ export function CustomStylesExample() {
         },
         composerSubmitButton: { borderRadius: 99 },
       }`
-          : '{}'
+        : '{}'
       }}
       onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
     />
@@ -507,11 +501,10 @@ export function CustomStylesExample() {
             roundedBubble
               ? {
                   commentItem: {
-                    p: 1.5,
-                    borderRadius: 2.5,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    bgcolor: 'background.default',
+                    padding: '12px',
+                    borderRadius: '12px',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-canvas)',
                   },
                   composerSubmitButton: { borderRadius: 99 },
                 }

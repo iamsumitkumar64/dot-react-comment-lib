@@ -7,6 +7,7 @@ export interface StyledSelectOption {
   label: string;
   badge?: string;
   description?: string;
+  muted?: boolean;
 }
 
 export interface StyledSelectProps {
@@ -113,7 +114,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className={`absolute z-50 mt-1.5 min-w-[200px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl p-1.5 backdrop-blur-md ${
+          className={`absolute z-50 mt-1.5 min-w-[160px] max-w-[calc(100vw-24px)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl p-1.5 backdrop-blur-md ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${variant === 'field' ? 'w-full' : ''} ${menuClassName}`}
         >
@@ -133,10 +134,14 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
                 }}
                 className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                    : isActive
-                      ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                    ? opt.muted
+                      ? 'bg-neutral-500/15 text-neutral-500 dark:text-neutral-400 font-semibold'
+                      : 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                    : opt.muted
+                      ? 'text-neutral-400 dark:text-neutral-500 hover:bg-[var(--bg-subtle)]'
+                      : isActive
+                        ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span className="flex flex-col min-w-0">
@@ -149,7 +154,13 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
                 </span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   {opt.badge && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        opt.muted
+                          ? 'bg-neutral-500/10 text-neutral-400 dark:text-neutral-500 border-neutral-400/30'
+                          : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                      }`}
+                    >
                       {opt.badge}
                     </span>
                   )}

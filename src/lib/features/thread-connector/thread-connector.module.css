@@ -1,0 +1,18 @@
+.line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--drc-border);
+  border-radius: 2px;
+  transition: background-color 150ms;
+}
+
+.lineInteractive {
+  cursor: pointer;
+}
+
+.lineInteractive:hover {
+  background-color: var(--drc-accent);
+}

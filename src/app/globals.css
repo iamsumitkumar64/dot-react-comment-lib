@@ -102,3 +102,48 @@ body {
 .font-display {
   font-family: var(--font-display), Georgia, serif;
 }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+pre,
+code {
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .font-display {
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (max-width: 768px) {
+  pre {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 640px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  table {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 360px) {
+  html {
+    font-size: 14px;
+  }
+}

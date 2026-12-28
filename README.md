@@ -1,70 +1,72 @@
 <div align="center">
 
+<br />
+
 # `dot-react-comment-lib`
 
-**High-performance, ultra-customizable nested threaded comments library for React & Next.js**  
-Zero UI dependencies out-of-the-box — works with Tailwind, Plain CSS, HeroUI, Ant Design, MUI, or any React setup.
-
-[![Live Demo](https://img.shields.io/badge/Live_Showcase-dot--react--comment--lib.vercel.app-4F46E5?style=for-the-badge)](https://dot-react-comment-lib.vercel.app)
-[![npm version](https://img.shields.io/npm/v/dot-react-comment-lib.svg?style=for-the-badge&color=059669)](https://www.npmjs.com/package/dot-react-comment-lib)
-[![npm downloads](https://img.shields.io/npm/dm/dot-react-comment-lib.svg?style=for-the-badge)](https://www.npmjs.com/package/dot-react-comment-lib)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+**Zero-dependency, responsive nested threaded comments for React 18/19 & Next.js**  
+Built with scoped CSS Modules, `--drc-*` design tokens, and a vertical-slice headless core.
 
 <br />
 
-**[🌐 Live Feature Directory](https://dot-react-comment-lib.vercel.app)** · **[🎨 16 Theme References](https://dot-react-comment-lib.vercel.app/references)** · **[🎛️ Interactive Playground](https://dot-react-comment-lib.vercel.app/playground)** · **[📦 NPM](https://www.npmjs.com/package/dot-react-comment-lib)** · **[💻 GitHub](https://github.com/iamsumitkumar64/dot-react-comment-lib)**
+[![Live Showcase](https://img.shields.io/badge/Live_Showcase-dot--react--comment--lib.vercel.app-0A544E?style=for-the-badge)](https://dot-react-comment-lib.vercel.app)
+[![npm version](https://img.shields.io/npm/v/dot-react-comment-lib.svg?style=for-the-badge&color=059669)](https://www.npmjs.com/package/dot-react-comment-lib)
+[![npm downloads](https://img.shields.io/npm/dm/dot-react-comment-lib.svg?style=for-the-badge&color=4F46E5)](https://www.npmjs.com/package/dot-react-comment-lib)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F172A?style=for-the-badge)](https://opensource.org/licenses/MIT)
+
+<br />
+
+**[Feature Directory](https://dot-react-comment-lib.vercel.app)** · **[16 Theme References](https://dot-react-comment-lib.vercel.app/references)** · **[Live Playground](https://dot-react-comment-lib.vercel.app/playground)** · **[API Reference](#-api-reference)** · **[NPM](https://www.npmjs.com/package/dot-react-comment-lib)**
 
 </div>
 
 ---
 
-## ✨ Live Showcase & Interactive Docs
+## ✨ Why `dot-react-comment-lib`
 
-Explore every feature with **Use-Cases, Live Interactive UI, Copy-Ready Code, and Edge Cases** at **[https://dot-react-comment-lib.vercel.app](https://dot-react-comment-lib.vercel.app)**:
+| Capability | What You Get Out-of-the-Box |
+| :--- | :--- |
+| **Zero UI Dependencies** | Scoped CSS Modules auto-injected at runtime — no MUI, Tailwind, or CSS setup required. |
+| **Mobile-First Responsive** | Built-in `@media` breakpoints (`768px`, `640px`, `480px`, `360px`), adaptive thread indentation, and viewport-safe emoji/mention popovers. |
+| **Universal DB Presets** | Drop-in presets for **`chat`**, **`typeorm`**, **`prisma`**, **`supabase`**, and **`snake-case`**, plus custom `CommentFieldMapping<T>`. |
+| **Mentions & Formatting** | Keyboard-navigable `@mention` autocomplete (`↑/↓/Enter/Tab/Escape`), XSS-safe URL linkification, and `**bold**` / `*italic*` / `` `code` ``. |
+| **Optimistic UI + Rollback** | `useCommentTree` hook with `runOptimistic()` snapshot rollback and `onError` handling. |
+| **Headless & Themeable** | Override `--drc-*` CSS variables, `styles` (`CSSProperties`), `classes`, `renderers`, or use `dot-react-comment-lib/headless`. |
 
-| Section | What You'll Find | Link |
+---
+
+## 🌐 Live Showcase & Interactive Docs
+
+Explore every feature with **Live Interactive Studios, Copy-Ready Recipes, and Edge Cases** at **[dot-react-comment-lib.vercel.app](https://dot-react-comment-lib.vercel.app)**:
+
+| Page | Description | Link |
 | :--- | :--- | :--- |
-| **Feature Directory** | Searchable catalog of all 11 modules with live studios | [dot-react-comment-lib.vercel.app](https://dot-react-comment-lib.vercel.app) |
-| **16 Theme References** | Modern, Corporate, Robotic/HUD, Glass, Brutalist, CRT Terminal & more | [/references](https://dot-react-comment-lib.vercel.app/references) |
-| **Full Playground** | Combine all props, roles, sorting, mentions, and formatting live | [/playground](https://dot-react-comment-lib.vercel.app/playground) |
+| **Feature Directory** | Searchable catalog of all 12 modules with live interactive demos | [dot-react-comment-lib.vercel.app](https://dot-react-comment-lib.vercel.app) |
+| **16 Theme References** | Modern SaaS, Glass, Robotic HUD, Neo-Brutalist, CRT Terminal & more | [/references](https://dot-react-comment-lib.vercel.app/references) |
+| **Interactive Playground** | Toggle props, RBAC roles, sorting, and copy live-synced JSX | [/playground](https://dot-react-comment-lib.vercel.app/playground) |
 
 ---
 
-## ⚡ Key Capabilities
-
-- **🔄 Universal Database Schema Adapters**: Built-in presets for **`typeorm`**, **`prisma`**, **`supabase`**, and **`snake-case`**, plus custom `CommentFieldMapping` for any REST/GraphQL/MongoDB shape.
-- **🧵 Flexible Threading & Layout**: Multi-level nested threads (`maxDepth`, `indentSize`, clickable `ThreadConnector` lines, collapsible branches) or flat linear comments (`enableNesting: false`).
-- **💬 `@Mentions` & Async Autocomplete**: Keyboard-navigable `@user` popover (`↑/↓/Enter/Tab/Escape`), static `mentionUsers` or async `onSearchMentions`, and `onMentionClick`.
-- **🔗 Safe Linkify & Inline Formatting**: Automatic XSS-safe URL linkification (`linkifyUrls: true`) and opt-in inline `**bold**`, `*italic*`, `` `code` `` (`enableBasicFormatting: true`).
-- **🔍 Search, Deep-Linking & Pagination**: Header search bar (`showSearchControl`), auto-expanding `highlightedCommentId` deep-links, top-level pagination (`hasMore` / `onLoadMore`), and per-thread lazy replies (`onLoadReplies`).
-- **⚡ Optimistic UI with Rollback**: `useCommentTree` hook with `runOptimistic()` snapshot rollback and `onError` handling.
-- **💤 Lazy-Loaded Emoji Picker**: `emoji-picker-react` (~300 KB) loads dynamically only when opened, keeping initial bundles fast.
-- **🔒 RBAC Permissions & Moderation**: Per-comment predicates (`canReply`, `canEdit`, `canDelete`, `canReact`, `canPin`, `canReport`), soft-delete modes (`'placeholder' | 'hide'`), and pinned-first sorting.
-- **🎨 Total Slot Customization**: Style any element with `styles` (`CSSProperties`), Tailwind/CSS `classes`, `uiAdapter` (HeroUI, AntD, MUI), i18n `labels`, or custom `renderers`.
-
----
-
-## 📦 Installation
+## 📦 Installation & Versions
 
 ```bash
-npm install dot-react-comment-lib
+npm install dot-react-comment-lib@latest
 ```
 
-**Works out-of-the-box with React 18/19 — no MUI required.**
-
-If you want to plug into a specific UI library, use the matching subpath:
-
-| UI Setup | Import |
+| Entrypoint | Purpose |
 | :--- | :--- |
-| **Default (Zero-Dep / Tailwind / Plain CSS)** | `import { NestedComments } from 'dot-react-comment-lib'` |
-| **Material UI (MUI)** | `import { NestedComments } from 'dot-react-comment-lib/mui'` |
-| **HeroUI** | `import { createHeroUIAdapter } from 'dot-react-comment-lib/heroui'` |
-| **Ant Design** | `import { createAntdAdapter } from 'dot-react-comment-lib/antd'` |
-| **Headless Hooks Only** | `import { useCommentTree } from 'dot-react-comment-lib/headless'` |
+| `dot-react-comment-lib` | Full responsive `<NestedComments />` UI + all headless hooks & utilities |
+| `dot-react-comment-lib/headless` | Pure React hooks, `CommentProvider`, schema adapters, and token parser |
+
+| Version | Status | Notes |
+| :--- | :--- | :--- |
+| **`v3.0.0`** | **Latest** | Zero-dependency CSS Modules, `--drc-*` tokens, vertical-slice core, responsive breakpoints |
+| `v2.x` | Deprecated | Legacy v2 release — upgrade with `npm install dot-react-comment-lib@latest` |
+| `v1.x` | Deprecated | Legacy v1 release — upgrade with `npm install dot-react-comment-lib@latest` |
 
 ---
 
-## 🚀 Usage Guide
+## 🚀 Quick Start & Recipes
 
 ### 1. Zero-Config Usage
 
@@ -77,15 +79,15 @@ const comments = [
   {
     id: '1',
     parentId: null,
-    content: 'This is a top-level comment! Check https://dot-react-comment-lib.vercel.app',
-    createdAt: '2025-02-14T08:00:00.000Z',
+    content: 'Welcome to the discussion! Check https://react.dev',
+    createdAt: '2026-12-28T08:00:00.000Z',
     author: { id: 'u1', name: 'Aarav Sharma', role: 'Admin' },
   },
   {
     id: '2',
     parentId: '1',
     content: 'Nested reply built automatically from flat rows.',
-    createdAt: '2025-02-14T08:30:00.000Z',
+    createdAt: '2026-12-28T08:30:00.000Z',
     author: { id: 'u2', name: 'Priya Patel' },
   },
 ];
@@ -107,20 +109,18 @@ export default function BasicComments() {
 
 ### 2. Database Schema Presets & Custom Adapters
 
-Pass a built-in preset (`'default' | 'typeorm' | 'prisma' | 'supabase' | 'snake-case'`) or a custom `CommentFieldMapping<T>`:
+Pass a built-in preset (`'default' | 'chat' | 'typeorm' | 'prisma' | 'supabase' | 'snake-case'`) or a custom `CommentFieldMapping<T>`:
 
 ```tsx
-// Built-in preset for TypeORM, Prisma, Supabase, or snake_case SQL rows
 <NestedComments
   comments={dbRows}
-  schema="typeorm" // 'default' | 'typeorm' | 'prisma' | 'supabase' | 'snake-case'
+  schema="chat" // 'default' | 'chat' | 'typeorm' | 'prisma' | 'supabase' | 'snake-case'
   currentUser={currentUser}
 />
 ```
 
 ```tsx
-// Custom field mapping for any API shape
-import { NestedComments, CommentFieldMapping } from 'dot-react-comment-lib';
+import { NestedComments, type CommentFieldMapping } from 'dot-react-comment-lib';
 
 const customAdapter: CommentFieldMapping<MyApiRow> = {
   idKey: 'comment_id',
@@ -140,7 +140,39 @@ const customAdapter: CommentFieldMapping<MyApiRow> = {
 
 ---
 
-### 3. `@Mentions`, Formatting, Search & Deep-Linking
+### 3. `--drc-*` CSS Token Theming & Slot Overrides
+
+Style any slot using `--drc-*` CSS custom properties, `styles` (`CSSProperties`), or Tailwind `classes`:
+
+```tsx
+<NestedComments
+  comments={comments}
+  currentUser={currentUser}
+  style={{
+    '--drc-accent': '#0a544e',
+    '--drc-accent-soft': 'rgba(10, 84, 78, 0.12)',
+    '--drc-radius': '12px',
+    '--drc-surface': '#ffffff',
+  } as React.CSSProperties}
+  styles={{
+    commentItem: { padding: 12, borderRadius: 10, border: '1px solid #e2e8f0' },
+    composerSubmitButton: { borderRadius: 999 },
+    threadLine: { backgroundColor: '#0a544e' },
+  }}
+  classes={{
+    root: 'my-comments-root',
+    commentBody: 'text-sm leading-relaxed',
+  }}
+  labels={{
+    title: 'Discussion',
+    postButton: 'Publish',
+  }}
+/>
+```
+
+---
+
+### 4. `@Mentions`, Formatting, Search & Deep-Linking
 
 ```tsx
 <NestedComments
@@ -151,19 +183,19 @@ const customAdapter: CommentFieldMapping<MyApiRow> = {
     { id: 'u2', name: 'Priya Patel', handle: 'priya', role: 'Author' },
   ]}
   onMentionClick={(user) => console.log('Clicked mention:', user)}
-  highlightedCommentId="103" // Auto-expands parent threads & scrolls to #103
+  highlightedCommentId="103"
   config={{
     enableMentions: true,
     linkifyUrls: true,
-    enableBasicFormatting: true, // Supports **bold**, *italic*, `inline code`
-    showSearchControl: true,     // Header search bar preserving parent context
+    enableBasicFormatting: true,
+    showSearchControl: true,
   }}
 />
 ```
 
 ---
 
-### 4. Pagination & Lazy Reply Loading
+### 5. Pagination & Lazy Replies
 
 ```tsx
 <NestedComments
@@ -177,16 +209,16 @@ const customAdapter: CommentFieldMapping<MyApiRow> = {
 
 ---
 
-### 5. Optimistic UI & Automatic Rollback (`useCommentTree`)
+### 6. Optimistic UI & Rollback (`useCommentTree`)
 
 ```tsx
-import { useCommentTree, NestedComments } from 'dot-react-comment-lib';
+import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
 
 export function OptimisticComments({ initialData }) {
   const { comments, addComment, editComment, deleteComment, reactToComment, runOptimistic } =
     useCommentTree({
       initialData,
-      schema: 'typeorm',
+      schema: 'chat',
       currentUser,
       onError: (err) => console.error('Action failed, rolled back:', err),
     });
@@ -211,61 +243,38 @@ export function OptimisticComments({ initialData }) {
 
 ---
 
-### 6. Permissions, Styles & Custom Renderers
+### 7. Headless Mode (`dot-react-comment-lib/headless`)
 
 ```tsx
-<NestedComments
-  comments={comments}
-  currentUser={currentUser}
-  permissions={{
-    canReply: (_, user) => user?.role !== 'Guest',
-    canEdit: (comment, user) => user?.role === 'Admin' || comment.author.id === user?.id,
-    canDelete: (comment, user) => user?.role === 'Admin' || comment.author.id === user?.id,
-    canPin: (_, user) => user?.role === 'Admin',
-  }}
-  styles={{
-    commentItem: { p: 1.5, borderRadius: 2.5, border: '1px solid', borderColor: 'divider' },
-    composerSubmitButton: { borderRadius: 99 },
-    threadLine: { bgcolor: 'primary.main' },
-  }}
-  labels={{
-    title: 'Discussion',
-    postButton: 'Publish',
-  }}
-/>
+import { CommentProvider, useCommentContext, useCommentTree } from 'dot-react-comment-lib/headless';
+
+function CustomCommentList() {
+  const { comments, handleSubmitComment } = useCommentContext();
+  return (
+    <div>
+      {comments.map((c) => (
+        <article key={c.id}>{c.content}</article>
+      ))}
+    </div>
+  );
+}
 ```
-
-> Explore **16 full theme & layout recipes** (Modern SaaS, Robotic HUD, Liquid Glass, Neo-Brutalist, CRT Terminal, etc.) at **[dot-react-comment-lib.vercel.app/references](https://dot-react-comment-lib.vercel.app/references)**.
-
----
-
-## 🔄 Backward Compatibility & Migration
-
-All `v1.0.x` APIs remain **100% backward compatible**. No breaking changes were introduced:
-
-| Legacy (`v1.0.x`) | New Recommended Name | Status |
-| :--- | :--- | :--- |
-| `schema="room-chat"` | `schema="typeorm"` | Supported (`@deprecated` alias) |
-| `roomChatSchemaMapping` | `typeOrmSchemaMapping` | Supported (`@deprecated` alias) |
-| `RoomChatEntityLike` | `TypeOrmCommentLike` | Supported (`@deprecated` alias) |
-
-New `config` options (`enableMentions`, `enableBasicFormatting`, `showSearchControl`, `optimistic`) are **opt-in (`false` by default)** so existing UIs behave identically unless enabled. `linkifyUrls` defaults to `true` and safely renders external `<Link>` elements without affecting `renderers.body`.
 
 ---
 
 ## 📖 API Reference
 
-### `<NestedComments />` Props
+<details>
+<summary><strong>&lt;NestedComments /&gt; Props</strong></summary>
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `comments` | `T[]` | `[]` | Raw comment rows (flat list or nested tree). |
-| `schema` | `CommentFieldMapping<T> \| CommentSchemaPreset` | `'default'` | Preset (`'default'`, `'typeorm'`, `'prisma'`, `'supabase'`, `'snake-case'`) or custom mapping. |
+| `schema` | `CommentFieldMapping<T> \| CommentSchemaPreset` | `'default'` | Preset (`'default'`, `'chat'`, `'typeorm'`, `'prisma'`, `'supabase'`, `'snake-case'`) or custom mapping. |
 | `currentUser` | `CommentAuthor` | `undefined` | Currently logged-in user. |
 | `config` | `NestedCommentsConfig` | `{}` | Behavior, layout, formatting, and validation options. |
 | `permissions` | `CommentPermissions<T>` | `{}` | Boolean or predicate checks for reply, edit, delete, pin, react, report. |
-| `uiAdapter` | `CommentUIAdapter` | `undefined` | Optional UI adapter for Ant Design, HeroUI, MUI, or custom components. |
-| `styles` / `classes` | `CommentCustomStyles` / `CommentClassNames` | `{}` | Slot-level `CSSProperties` (or MUI `sx` via `/mui`) and CSS class names. |
+| `styles` / `classes` | `CommentCustomStyles` / `CommentClassNames` | `{}` | Slot-level `CSSProperties` and CSS class names. |
 | `labels` | `Partial<CommentLabels>` | `{}` | i18n text and validation overrides. |
 | `renderers` | `CommentCustomRenderers<T>` | `{}` | Custom slot renderers (`avatar`, `header`, `body`, `actions`, `composer`, `emptyState`). |
 | `mentionUsers` | `CommentMentionUser[]` | `undefined` | Static user list for `@mention` autocomplete. |
@@ -278,13 +287,16 @@ New `config` options (`enableMentions`, `enableBasicFormatting`, `showSearchCont
 | `highlightedCommentId` | `string \| null` | `undefined` | Auto-expands ancestors, highlights, and scrolls to the comment. |
 | `formatDate` | `(date) => string` | `formatRelativeTime` | Custom timestamp formatter. |
 
-### `config` Options (`NestedCommentsConfig`)
+</details>
+
+<details>
+<summary><strong>NestedCommentsConfig Options</strong></summary>
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `enableNesting` | `boolean` | `true` | `false` renders a flat linear comment list. |
 | `maxDepth` | `number` | `Infinity` | Maximum reply nesting depth. |
-| `indentSize` | `number` | `28` | Pixel indentation per nesting level. |
+| `indentSize` | `number` | `28` | Desktop pixel indentation per nesting level (scales automatically on mobile). |
 | `showAvatars` / `avatarShape` | `boolean` / `'circle' \| 'rounded' \| 'square'` | `true` / `'circle'` | Toggle or style user avatars. |
 | `showThreadLines` | `boolean` | `true` | Draw interactive vertical thread connector lines. |
 | `collapsible` / `defaultExpanded` | `boolean` | `true` / `true` | Collapse/expand reply branches. |
@@ -297,10 +309,43 @@ New `config` options (`enableMentions`, `enableBasicFormatting`, `showSearchCont
 | `linkifyUrls` | `boolean` | `true` | Convert URLs into safe external links. |
 | `enableBasicFormatting` | `boolean` | `false` | Enable `**bold**`, `*italic*`, `` `inline code` ``. |
 | `showSearchControl` | `boolean` | `false` | Show header search bar. |
-| `minContentLength` / `maxContentLength` | `number` | `1` / `5000` | Zod validation bounds. |
+| `minContentLength` / `maxContentLength` | `number` | `1` / `5000` | Built-in content length validation bounds. |
+
+</details>
+
+<details>
+<summary><strong>CSS Design Tokens (--drc-*)</strong></summary>
+
+| Token | Default | Purpose |
+| :--- | :--- | :--- |
+| `--drc-bg` | `transparent` | Root container background |
+| `--drc-surface` | `#ffffff` | Composer, select, and popover surface |
+| `--drc-surface-subtle` | `#f8fafc` | Empty state and chip background |
+| `--drc-surface-hover` | `#f1f5f9` | Hover background for buttons and chips |
+| `--drc-border` | `#e2e8f0` | Borders and vertical thread lines |
+| `--drc-border-focus` | `#6366f1` | Focus ring border color |
+| `--drc-text` / `--drc-text-muted` | `#0f172a` / `#64748b` | Primary and muted text colors |
+| `--drc-accent` / `--drc-accent-soft` | `#4f46e5` / `rgba(79, 70, 229, 0.1)` | Primary accent and soft badge/highlight tint |
+| `--drc-danger` | `#dc2626` | Validation errors and delete actions |
+| `--drc-radius` / `--drc-radius-sm` | `10px` / `6px` | Container and control border radii |
+
+</details>
+
+<details>
+<summary><strong>Deprecated Aliases & Migration</strong></summary>
+
+| Legacy Alias | Recommended Replacement | Status |
+| :--- | :--- | :--- |
+| `schema="room-chat"` | `schema="chat"` / `schema="typeorm"` | Supported (`@deprecated` alias, logs dev warning) |
+| `roomChatSchemaMapping` | `chatSchemaMapping` / `typeOrmSchemaMapping` | Supported (`@deprecated` alias) |
+| `RoomChatEntityLike` | `ChatEntityLike` / `TypeOrmCommentLike` | Supported (`@deprecated` alias) |
+
+</details>
 
 ---
 
-## 📄 License
+<div align="center">
 
 MIT © [Sumit Kumar](https://github.com/iamsumitkumar64)
+
+</div>

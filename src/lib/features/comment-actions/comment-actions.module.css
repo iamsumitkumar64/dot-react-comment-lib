@@ -1,0 +1,20 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+@media (max-width: 480px) {
+  .actions {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .actions {
+    gap: 2px;
+    margin-top: 4px;
+  }
+}

@@ -1,0 +1,114 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--drc-border);
+  background-color: var(--drc-surface-subtle);
+  color: var(--drc-text-muted);
+  cursor: default;
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+
+.chipInteractive {
+  cursor: pointer;
+}
+
+.chipInteractive:hover {
+  background-color: var(--drc-surface-hover);
+  color: var(--drc-text);
+}
+
+.chipActive {
+  background-color: var(--drc-accent-soft);
+  border-color: var(--drc-accent);
+  color: var(--drc-accent);
+}
+
+.triggerWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  margin-top: 6px;
+  padding: 8px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  background-color: var(--drc-surface);
+  border: 1px solid var(--drc-border);
+  border-radius: var(--drc-radius);
+  box-shadow: var(--drc-shadow);
+}
+
+.quickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.quickRowWithPicker {
+  margin-bottom: 6px;
+}
+
+.quickBtn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.quickBtn:hover {
+  background-color: var(--drc-surface-hover);
+}
+
+.pickerLoading {
+  padding: 12px;
+  font-size: 0.78rem;
+  color: var(--drc-text-muted);
+}
+
+@media (max-width: 480px) {
+  .container {
+    gap: 4px;
+  }
+
+  .chip {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+  }
+
+  .popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 360px) {
+  .quickBtn {
+    font-size: 1rem;
+    padding: 3px 5px;
+  }
+}

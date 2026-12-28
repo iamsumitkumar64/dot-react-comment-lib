@@ -8,7 +8,8 @@ import {
   ReferenceGroup,
   ReferencePreset,
 } from '../../data/referencePresets';
-import { getVersionBundle, LATEST_VERSION } from '../../data/versions';
+import { getVersionBundle } from '../../data/versions';
+import { useDocsVersion } from './DocsVersionProvider';
 import { ReferencePresetCard } from './ReferencePresetCard';
 import { VersionBanner } from './VersionBanner';
 
@@ -21,9 +22,11 @@ export interface ReferencesGalleryClientProps {
 export const ReferencesGalleryClient: React.FC<ReferencesGalleryClientProps> = ({
   presets = REFERENCE_PRESETS,
   groups = REFERENCE_GROUPS,
-  version = LATEST_VERSION,
+  version,
 }) => {
-  const bundle = getVersionBundle(version);
+  const { version: contextVersion } = useDocsVersion();
+  const activeVersion = version ?? contextVersion;
+  const bundle = getVersionBundle(activeVersion);
   const [selectedGroup, setSelectedGroup] = useState<ReferenceGroup | 'All'>('All');
   const [query, setQuery] = useState('');
   const [enableNesting, setEnableNesting] = useState(true);

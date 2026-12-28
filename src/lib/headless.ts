@@ -1,82 +1,74 @@
 'use client';
 
-// Pure Headless Context & Hooks (zero UI framework dependencies)
+export { defaultConfig } from './core/config/default-config.constants';
+export { defaultLabels } from './core/config/default-labels.constants';
 export {
   CommentProvider,
   useCommentContext,
-  defaultConfig,
-} from './context/CommentContext';
+} from './core/context/comment-context';
 export type {
   CommentContextValue,
   CommentProviderProps,
-} from './context/CommentContext';
-export { useCommentTree } from './hooks/useCommentTree';
-export type { UseCommentTreeOptions } from './hooks/useCommentTree';
-
-// Adapters & Data Transformers
+} from './core/context/comment-context/comment-context.type';
+export { getInitials, stringToColor } from './core/formatting/avatar.helper';
+export { formatRelativeTime } from './core/formatting/date.helper';
+export { parseCommentTokens } from './core/formatting/parse-tokens.helper';
+export type {
+  CommentToken,
+  ParseCommentTokensOptions,
+} from './core/formatting/parse-tokens.type';
+export { normalizeComment } from './core/schema/normalize.helper';
 export {
+  chatSchemaMapping,
   defaultFieldMapping,
-  normalizeComment,
+  prismaSchemaMapping,
+  roomChatSchemaMapping,
+  snakeCaseSchemaMapping,
+  supabaseSchemaMapping,
+  typeOrmSchemaMapping,
+} from './core/schema/presets.constants';
+export {
+  resolveSchemaMapping,
+  resolveValue,
+} from './core/schema/resolve-schema.helper';
+export { sortCommentTree } from './core/tree/sort.helper';
+export {
   buildCommentTree,
-  flattenCommentTree,
+  deleteCommentInTree,
   findCommentInTree,
+  flattenCommentTree,
   insertCommentInTree,
   updateCommentInTree,
-  deleteCommentInTree,
-  sortCommentTree,
-  resolveValue,
-  resolveSchemaMapping,
-} from './adapters/schemaAdapter';
-
-export {
-  typeOrmSchemaMapping,
-  prismaSchemaMapping,
-  supabaseSchemaMapping,
-  snakeCaseSchemaMapping,
-} from './adapters/presets';
-export type {
-  TypeOrmCommentLike,
-  PrismaCommentLike,
-  SupabaseCommentLike,
-  SnakeCaseCommentLike,
-} from './adapters/presets';
-
-export { roomChatSchemaMapping } from './adapters/roomChatAdapter';
-export type { RoomChatEntityLike } from './adapters/roomChatAdapter';
-
-// Pure Utilities & Token Parser
-export { formatRelativeTime } from './utils/dateFormatter';
-export { getInitials, stringToColor } from './utils/avatarUtils';
-export { defaultLabels } from './utils/defaultLabels';
-export { parseCommentTokens } from './utils/parseCommentTokens';
-export type { CommentToken, ParseCommentTokensOptions } from './utils/parseCommentTokens';
-
-// Types
+} from './core/tree/tree-ops.helper';
+export { useCommentTree } from './core/tree/use-comment-tree.hook';
+export type { UseCommentTreeOptions } from './core/tree/use-comment-tree.hook';
 export type {
   CommentAuthor,
   CommentMentionUser,
   CommentReaction,
+  CommentSortOption,
   NormalizedComment,
+} from './core/types/comment.type';
+export type {
+  CommentClassNames,
+  CommentCustomRenderers,
+  CommentCustomStyles,
+  CommentLabels,
+  CommentStyleValue,
+  ComposerRenderProps,
+  NestedCommentsConfig,
+  NestedCommentsProps,
+} from './core/types/config.type';
+export type { CommentPermissions } from './core/types/permission.type';
+export type {
+  ChatEntityLike,
   CommentFieldMapping,
   CommentSchemaPreset,
   KeyOrGetter,
-  CommentSortOption,
-  CommentLabels,
-  CommentCustomRenderers,
-  ComposerRenderProps,
-  NestedCommentsConfig,
-  CommentPermissions,
-  CommentCustomStyles,
-  CommentStyleValue,
-  CommentClassNames,
-  NestedCommentsProps,
-  CommentUIAdapter,
-  AdapterButtonProps,
-  AdapterTextareaProps,
-  AdapterInputProps,
-  AdapterSelectProps,
-  AdapterSelectOption,
-  AdapterAvatarProps,
-  AdapterChipProps,
-  AdapterDialogProps,
-} from './types';
+  PrismaCommentLike,
+  RoomChatEntityLike,
+  SnakeCaseCommentLike,
+  SupabaseCommentLike,
+  TypeOrmCommentLike,
+} from './core/types/schema.type';
+export type { CommentValidationResult } from './core/types/validation.type';

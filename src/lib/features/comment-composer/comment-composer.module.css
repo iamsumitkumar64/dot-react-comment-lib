@@ -1,0 +1,139 @@
+.composer {
+  background-color: var(--drc-surface);
+  border: 1px solid var(--drc-border);
+  border-radius: var(--drc-radius);
+  padding: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.composer:focus-within {
+  border-color: var(--drc-border-focus);
+  box-shadow: 0 0 0 3px var(--drc-accent-soft);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.fieldWrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: var(--drc-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  min-height: 64px;
+}
+
+.textarea::placeholder {
+  color: var(--drc-text-muted);
+}
+
+.error {
+  color: var(--drc-danger);
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--drc-border);
+  gap: 8px;
+}
+
+.emojiWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.emojiPopover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  margin-top: 6px;
+  padding: 6px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  background-color: var(--drc-surface);
+  border: 1px solid var(--drc-border);
+  border-radius: var(--drc-radius);
+  box-shadow: var(--drc-shadow);
+}
+
+.emojiLoading {
+  padding: 12px;
+  font-size: 0.78rem;
+  color: var(--drc-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .composer {
+    padding: 10px;
+  }
+
+  .row {
+    gap: 8px;
+  }
+
+  .textarea {
+    font-size: 0.86rem;
+    min-height: 56px;
+  }
+
+  .emojiPopover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .composer {
+    padding: 8px;
+  }
+
+  .row {
+    gap: 6px;
+  }
+
+  .toolbar {
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+}

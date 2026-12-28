@@ -10,7 +10,7 @@ export const baseMetadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'Framework-agnostic nested threaded comments for React and Next.js. Works out-of-the-box with Tailwind, Plain CSS, HeroUI, Ant Design, or MUI, plus DB schema presets, @mentions, reactions, search, and pagination.',
+    'Zero-dependency, framework-agnostic nested threaded comments for React and Next.js using CSS Modules and --drc-* design tokens, plus DB schema presets, @mentions, reactions, search, and pagination.',
   keywords: [
     'dot-react-comment-lib',
     'react comments',
@@ -18,13 +18,11 @@ export const baseMetadata: Metadata = {
     'threaded comments',
     'nextjs comments',
     'tailwind comments',
-    'heroui comments',
-    'antd comments',
+    'css modules comments',
     'headless react comments',
-    'mui comments',
     'typeorm comment schema',
     'prisma comment schema',
-    'react hook form',
+    'supabase comment schema',
   ],
   authors: [{ name: 'Sumit Kumar (dot)', url: 'https://github.com/iamsumitkumar64' }],
   openGraph: {

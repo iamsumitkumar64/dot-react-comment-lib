@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { SiteThemeProvider } from "../components/showcase/SiteThemeProvider";
+import { Analytics } from "@vercel/analytics/next";
+import { DocsVersionProvider } from "../components/showcase/DocsVersionProvider";
 import { ShowcaseShell } from "../components/showcase/ShowcaseShell";
-import { baseMetadata } from "./metadata";
+import { SiteThemeProvider } from "../components/showcase/SiteThemeProvider";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next"
+import { baseMetadata } from "./metadata";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -42,11 +42,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className={`${inter.className} ${sourceSerif.variable} min-h-full antialiased`}>
-        <AppRouterCacheProvider>
-          <SiteThemeProvider>
+        <SiteThemeProvider>
+          <DocsVersionProvider>
             <ShowcaseShell>{children}</ShowcaseShell>
-          </SiteThemeProvider>
-        </AppRouterCacheProvider>
+          </DocsVersionProvider>
+        </SiteThemeProvider>
         <Analytics />
       </body>
     </html>

@@ -13,7 +13,6 @@ import {
 } from '../../data/features';
 import { FeatureCard } from './FeatureCard';
 import { StyledSelect } from './StyledSelect';
-import { DemoMuiTheme } from './SiteThemeProvider';
 import { CodeBlock } from './CodeBlock';
 import { NestedComments, useCommentTree } from '../../lib';
 import {
@@ -150,14 +149,20 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
           }}
         />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-10 items-center min-w-0">
             {/* Left Copy & CTAs */}
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--accent)]">
-                  <span>⚡ v2.0.0</span>
-                  <span className="text-[var(--text-secondary)]">· React 18/19 · Any UI Framework</span>
+                  <span>⚡ v3.0.0</span>
+                  <span className="text-[var(--text-secondary)]">· React 18/19 · Zero UI Deps</span>
                 </div>
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-neutral-400/30 bg-neutral-500/10 text-[11px] font-medium text-neutral-400 dark:text-neutral-500 line-through decoration-neutral-400/60">
+                  v2.0.0
+                </span>
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-neutral-400/30 bg-neutral-500/10 text-[11px] font-medium text-neutral-400 dark:text-neutral-500 line-through decoration-neutral-400/60">
+                  v1.0.0
+                </span>
                 {npmStats && (npmStats.total !== null || npmStats.monthly !== null) && (
                   <a
                     href="https://www.npmjs.com/package/dot-react-comment-lib"
@@ -180,16 +185,16 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
                 <span className="text-[var(--accent)]">Built for Any Schema.</span>
               </h1>
               <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed mb-6 max-w-xl">
-                Drop-in nested comments for Tailwind, HeroUI, Ant Design, MUI, or plain CSS — with
-                TypeORM, Prisma &amp; Supabase presets,{' '}
+                Drop-in nested comments for Tailwind, CSS Modules, or plain React — with zero UI
+                dependencies, TypeORM, Prisma &amp; Supabase presets,{' '}
                 <code className="font-mono text-sm">@mentions</code>, emoji reactions, and full slot
                 customization.
               </p>
 
               {/* Install Pill + CTAs */}
               <div className="flex flex-wrap items-center gap-3 mb-6">
-                <div className="flex items-center gap-2 pl-3.5 pr-2 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-                  <code className="font-mono text-xs sm:text-sm font-semibold">
+                <div className="flex items-center gap-2 pl-3 pr-2 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] max-w-full min-w-0">
+                  <code className="font-mono text-xs sm:text-sm font-semibold truncate">
                     npm install dot-react-comment-lib
                   </code>
                   <button
@@ -223,7 +228,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
             </div>
 
             {/* Right Above-the-Fold Live Interactive Preview + Code Toggle */}
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 shadow-[var(--shadow-card)]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-4 shadow-[var(--shadow-card)] min-w-0">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)] gap-2">
                 <span className="text-xs font-mono font-semibold text-[var(--text-secondary)]">
                   {heroView === 'preview' ? 'LIVE PREVIEW · <NestedComments />' : 'EXACT CODE · <NestedComments />'}
@@ -254,25 +259,23 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
                 </div>
               </div>
               {heroView === 'preview' ? (
-                <DemoMuiTheme>
-                  <NestedComments
-                    comments={comments}
-                    currentUser={DEMO_USERS.admin}
-                    mentionUsers={DEMO_MENTION_USERS}
-                    config={{
-                      enableMentions: true,
-                      enableBasicFormatting: true,
-                      linkifyUrls: true,
-                      showSortControl: false,
-                    }}
-                    onSubmitComment={({ content, parentId }) => {
-                      addComment(content, parentId);
-                    }}
-                    onReactComment={({ id, emoji }) => {
-                      reactToComment(id, emoji);
-                    }}
-                  />
-                </DemoMuiTheme>
+                <NestedComments
+                  comments={comments}
+                  currentUser={DEMO_USERS.admin}
+                  mentionUsers={DEMO_MENTION_USERS}
+                  config={{
+                    enableMentions: true,
+                    enableBasicFormatting: true,
+                    linkifyUrls: true,
+                    showSortControl: false,
+                  }}
+                  onSubmitComment={({ content, parentId }) => {
+                    addComment(content, parentId);
+                  }}
+                  onReactComment={({ id, emoji }) => {
+                    reactToComment(id, emoji);
+                  }}
+                />
               ) : (
                 <CodeBlock
                   code={HERO_PREVIEW_CODE}
