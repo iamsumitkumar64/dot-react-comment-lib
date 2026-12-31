@@ -5,6 +5,20 @@ import { CommentAvatar } from '../../comment-avatar';
 import styles from './mention-popover.module.css';
 import type { MentionPopoverProps } from './mention-popover.type';
 
+/**
+ * Accessible listbox popover displaying `@mention` autocomplete suggestions
+ * with keyboard highlight state and loading/empty states.
+ *
+ * @param props.users - Matching `CommentMentionUser` list to display.
+ * @param props.activeIndex - Currently highlighted option index for keyboard navigation.
+ * @param props.loading - Whether async mention search is in progress.
+ * @param props.onSelect - Callback invoked when a user option is clicked.
+ * @returns The mention suggestions popover.
+ * @example
+ * ```tsx
+ * <MentionPopover users={matches} activeIndex={0} onSelect={(user) => insertMention(user)} />
+ * ```
+ */
 export const MentionPopover: React.FC<MentionPopoverProps> = ({
   users,
   activeIndex,

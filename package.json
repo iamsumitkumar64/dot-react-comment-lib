@@ -1,6 +1,6 @@
 {
   "name": "dot-react-comment-lib",
-  "version": "3.0.0",
+  "version": "3.0.2",
   "description": "Zero-dependency, ultra-customizable nested threaded comments for React & Next.js using CSS Modules and --drc-* design tokens.",
   "homepage": "https://dot-react-comment-lib.vercel.app",
   "repository": {

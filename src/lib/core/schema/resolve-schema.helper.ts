@@ -8,6 +8,17 @@ import {
 
 let warnedRoomChat = false;
 
+/**
+ * Resolves a schema preset name (`'chat'`, `'typeorm'`, `'prisma'`, `'supabase'`,
+ * `'snake-case'`, `'default'`) or custom `CommentFieldMapping<T>` into a field mapping.
+ *
+ * @param schema - Preset string or custom field mapping object.
+ * @returns The resolved `CommentFieldMapping<T>`, or `undefined` for `'default'`.
+ * @example
+ * ```ts
+ * const mapping = resolveSchemaMapping('supabase');
+ * ```
+ */
 export function resolveSchemaMapping<T = Record<string, unknown>>(
   schema?: CommentFieldMapping<T> | CommentSchemaPreset
 ): CommentFieldMapping<T> | undefined {
@@ -40,6 +51,19 @@ export function resolveSchemaMapping<T = Record<string, unknown>>(
   return schema;
 }
 
+/**
+ * Extracts a property value from a raw item using either a property key or a getter function,
+ * falling back to `defaultValue` when the resolved value is `null` or `undefined`.
+ *
+ * @param item - Source object to read from.
+ * @param keyOrGetter - Property key on `item` or selector function `(item) => value`.
+ * @param defaultValue - Fallback value if key is missing or nullish.
+ * @returns The resolved value or `defaultValue`.
+ * @example
+ * ```ts
+ * const body = resolveValue(row, (r) => r.body_text, '');
+ * ```
+ */
 export function resolveValue<T, R>(
   item: T,
   keyOrGetter?: KeyOrGetter<T, R>,

@@ -11,6 +11,20 @@ import type { CommentContextValue, CommentProviderProps } from './comment-contex
 
 const CommentContext = createContext<CommentContextValue<any> | null>(null);
 
+/**
+ * React context provider powering both `<NestedComments />` and headless comment UIs.
+ * Manages UI state (active reply/edit, collapsed branches, search, sort, focus) and
+ * wraps action callbacks (`handleSubmitComment`, `handleEditComment`, etc.).
+ *
+ * @param props - Normalized comment tree, current user, config, labels, permissions, and handlers.
+ * @returns The context provider wrapping `children`.
+ * @example
+ * ```tsx
+ * <CommentProvider comments={tree} currentUser={user} onSubmitComment={handleCreate}>
+ *   <MyCustomCommentList />
+ * </CommentProvider>
+ * ```
+ */
 export function CommentProvider<T = unknown>({
   children,
   comments,
@@ -278,6 +292,16 @@ export function CommentProvider<T = unknown>({
   return <CommentContext.Provider value={contextValue}>{children}</CommentContext.Provider>;
 }
 
+/**
+ * Accesses the nearest `CommentProvider` context value (comments, config, labels,
+ * UI state setters, and action handlers). Throws if called outside `<CommentProvider>`.
+ *
+ * @returns The typed `CommentContextValue<T>` object.
+ * @example
+ * ```tsx
+ * const { comments, handleSubmitComment, sortBy, setSortBy } = useCommentContext();
+ * ```
+ */
 export function useCommentContext<T = unknown>(): CommentContextValue<T> {
   const context = useContext(CommentContext);
   if (!context) {

@@ -11,12 +11,18 @@ Built with scoped CSS Modules, `--drc-*` design tokens, and a vertical-slice hea
 
 [![Live Showcase](https://img.shields.io/badge/Live_Showcase-dot--react--comment--lib.vercel.app-0A544E?style=for-the-badge)](https://dot-react-comment-lib.vercel.app)
 [![npm version](https://img.shields.io/npm/v/dot-react-comment-lib.svg?style=for-the-badge&color=059669)](https://www.npmjs.com/package/dot-react-comment-lib)
-[![npm downloads](https://img.shields.io/npm/dm/dot-react-comment-lib.svg?style=for-the-badge&color=4F46E5)](https://www.npmjs.com/package/dot-react-comment-lib)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A?style=for-the-badge)](https://opensource.org/licenses/MIT)
+
+<a href="https://www.npmjs.com/package/dot-react-comment-lib">
+  <img src="https://img.shields.io/npm/dt/dot-react-comment-lib?style=for-the-badge&color=4F46E5&label=total%20downloads" alt="Total npm downloads" />
+  <img src="https://img.shields.io/npm/dw/dot-react-comment-lib?style=for-the-badge&color=0A544E&label=weekly%20downloads" alt="Weekly npm downloads" />
+  <img src="https://img.shields.io/npm/dm/dot-react-comment-lib?style=for-the-badge&color=0284C7&label=monthly%20downloads" alt="Monthly npm downloads" />
+  <img src="https://img.shields.io/npm/dy/dot-react-comment-lib?style=for-the-badge&color=7C3AED&label=yearly%20downloads" alt="Yearly npm downloads" />
+</a>
 
 <br />
 
-**[Feature Directory](https://dot-react-comment-lib.vercel.app)** · **[16 Theme References](https://dot-react-comment-lib.vercel.app/references)** · **[Live Playground](https://dot-react-comment-lib.vercel.app/playground)** · **[API Reference](#-api-reference)** · **[NPM](https://www.npmjs.com/package/dot-react-comment-lib)**
+**[Feature Directory](https://dot-react-comment-lib.vercel.app)** · **[17 Theme References](https://dot-react-comment-lib.vercel.app/references)** · **[Live Playground](https://dot-react-comment-lib.vercel.app/playground)** · **[API Reference](#-api-reference)** · **[NPM](https://www.npmjs.com/package/dot-react-comment-lib)**
 
 </div>
 
@@ -42,7 +48,7 @@ Explore every feature with **Live Interactive Studios, Copy-Ready Recipes, and E
 | Page | Description | Link |
 | :--- | :--- | :--- |
 | **Feature Directory** | Searchable catalog of all 12 modules with live interactive demos | [dot-react-comment-lib.vercel.app](https://dot-react-comment-lib.vercel.app) |
-| **16 Theme References** | Modern SaaS, Glass, Robotic HUD, Neo-Brutalist, CRT Terminal & more | [/references](https://dot-react-comment-lib.vercel.app/references) |
+| **17 Theme References** | Modern SaaS, Glass, Robotic HUD, Neo-Brutalist, CRT Terminal & more | [/references](https://dot-react-comment-lib.vercel.app/references) |
 | **Interactive Playground** | Toggle props, RBAC roles, sorting, and copy live-synced JSX | [/playground](https://dot-react-comment-lib.vercel.app/playground) |
 
 ---
@@ -60,9 +66,29 @@ npm install dot-react-comment-lib@latest
 
 | Version | Status | Notes |
 | :--- | :--- | :--- |
-| **`v3.0.0`** | **Latest** | Zero-dependency CSS Modules, `--drc-*` tokens, vertical-slice core, responsive breakpoints |
+| **`v3.0.2`** | **Latest** | All-time/weekly/monthly/yearly download stats, updated docs & showcase |
+| `v3.0.1` | Supported (v3.x) | `voteMode`, attachments, draft persistence, deep-threading `indentMode`, extra renderers |
+| `v3.0.0` | Supported (v3.x) | Zero-dependency CSS Modules, `--drc-*` tokens, vertical-slice core, responsive breakpoints |
 | `v2.x` | Deprecated | Legacy v2 release — upgrade with `npm install dot-react-comment-lib@latest` |
 | `v1.x` | Deprecated | Legacy v1 release — upgrade with `npm install dot-react-comment-lib@latest` |
+
+---
+
+## 🧠 How It Works (Data Flow)
+
+```text
+Raw DB Rows (TypeORM / Prisma / Supabase / Custom)
+   │
+   ▼  schema preset or CommentFieldMapping<T>
+normalizeComment()  ──►  buildCommentTree()  ──►  sortCommentTree()
+                                                       │
+   ┌───────────────────────────────────────────────────┘
+   ▼
+<NestedComments />  (or <CommentProvider> + useCommentContext in headless mode)
+   ├── Renders CommentList → CommentItem → CommentComposer / CommentActions / EmojiReactionPicker
+   ├── Styled via scoped CSS Modules + --drc-* CSS tokens (no Tailwind/MUI required)
+   └── Optional useCommentTree() hook for optimistic mutations + automatic snapshot rollback
+```
 
 ---
 
@@ -276,7 +302,11 @@ function CustomCommentList() {
 | `permissions` | `CommentPermissions<T>` | `{}` | Boolean or predicate checks for reply, edit, delete, pin, react, report. |
 | `styles` / `classes` | `CommentCustomStyles` / `CommentClassNames` | `{}` | Slot-level `CSSProperties` and CSS class names. |
 | `labels` | `Partial<CommentLabels>` | `{}` | i18n text and validation overrides. |
-| `renderers` | `CommentCustomRenderers<T>` | `{}` | Custom slot renderers (`avatar`, `header`, `body`, `actions`, `composer`, `emptyState`). |
+| `renderers` | `CommentCustomRenderers<T>` | `{}` | Custom slot renderers (`avatar`, `authorBadge`, `header`, `body`, `actions`, `footer`, `composer`, `composerToolbarExtra`, `emptyState`). |
+| `onVoteComment` | `({ id, direction, comment }) => Promise<void> \| void` | `undefined` | Callback when upvoting/downvoting (`voteMode`). |
+| `onUploadAttachment` | `(file: File) => Promise<CommentAttachment>` | `undefined` | Custom async file uploader for composer attachments. |
+| `getCommentUrl` / `onCopyLink` | `(comment) => string` / `({ id, url, comment }) => void` | `undefined` | Enables permalink "Copy link" action button. |
+| `onContinueThread` | `(comment: NormalizedComment<T>) => void` | `undefined` | Custom handler when clicking "Continue this thread →". |
 | `mentionUsers` | `CommentMentionUser[]` | `undefined` | Static user list for `@mention` autocomplete. |
 | `onSearchMentions` | `(query: string) => Promise<CommentMentionUser[]> \| CommentMentionUser[]` | `undefined` | Async/sync search callback for `@mentions`. |
 | `onMentionClick` | `(user: CommentMentionUser \| string) => void` | `undefined` | Callback when a highlighted `@mention` is clicked. |
@@ -295,13 +325,23 @@ function CustomCommentList() {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `enableNesting` | `boolean` | `true` | `false` renders a flat linear comment list. |
-| `maxDepth` | `number` | `Infinity` | Maximum reply nesting depth. |
+| `maxDepth` / `maxDepthBehavior` | `number` / `'hide-reply' \| 'flatten'` | `Infinity` / `'hide-reply'` | Max reply depth and whether to hide Reply or flatten new replies. |
+| `indentMode` / `maxVisualDepth` | `'capped' \| 'flat-replies' \| 'step'` / `number` | `'capped'` / `4` | Prevents UI squish on deep threads by capping horizontal indentation. |
+| `showReplyToContext` | `'deep' \| 'always' \| 'never'` | `'deep'` | Shows `↳ Replying to @Name` pill when visual indent is capped. |
+| `continueThreadDepth` | `number` | `Infinity` | Shows `"Continue this thread →"` drill-down at deep levels. |
 | `indentSize` | `number` | `28` | Desktop pixel indentation per nesting level (scales automatically on mobile). |
 | `showAvatars` / `avatarShape` | `boolean` / `'circle' \| 'rounded' \| 'square'` | `true` / `'circle'` | Toggle or style user avatars. |
 | `showThreadLines` | `boolean` | `true` | Draw interactive vertical thread connector lines. |
 | `collapsible` / `defaultExpanded` | `boolean` | `true` / `true` | Collapse/expand reply branches. |
+| `initialVisibleReplies` | `number` | `Infinity` | Client-side reply truncation limit (`"Show N more replies"`). |
 | `enableReactions` / `enableEmojiPicker` | `boolean` | `true` / `true` | Reaction chips and lazy-loaded full emoji picker. |
 | `quickReactions` | `string[]` | `['👍','❤️','🔥','🎉','🚀','👀']` | Quick reaction emoji list. |
+| `voteMode` | `'none' \| 'upvote' \| 'updown'` | `'none'` | Enable upvote or upvote/downvote score controls. |
+| `enableAttachments` / `maxAttachments` | `boolean` / `number` | `false` / `5` | Enable file/image attachments via picker, paste, or drop. |
+| `acceptedFileTypes` | `string` | `'image/*,.pdf,.txt'` | Accepted MIME types/extensions for attachments. |
+| `persistDrafts` / `draftKey` | `boolean` / `string` | `false` / `'default'` | Auto-save unsent drafts in `localStorage`. |
+| `showCharacterCount` | `boolean` | `false` | Display live character count in composer toolbar. |
+| `optimistic` | `boolean` | `false` | Hint flag for optimistic UI mode. |
 | `softDeleteHandling` | `'placeholder' \| 'hide'` | `'placeholder'` | Keep deleted placeholder with replies or hide subtree. |
 | `composerPosition` | `'top' \| 'bottom' \| 'both' \| 'none'` | `'top'` | Placement of the main composer. |
 | `showSortControl` / `sortBy` | `boolean` / `CommentSortOption` | `true` / `'newest'` | Sort dropdown (`newest`, `oldest`, `mostUpvoted`, `mostReplies`). |

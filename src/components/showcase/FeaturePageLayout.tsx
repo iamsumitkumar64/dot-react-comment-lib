@@ -7,6 +7,7 @@ import {
   getDocsBasePath,
   getFeatureForVersion,
   getVersionBundle,
+  LATEST_VERSION,
 } from '../../data/versions';
 import { CATEGORY_EMOJI } from './FeatureCard';
 import { CodeBlock } from './CodeBlock';
@@ -29,20 +30,18 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
 }) => {
   const router = useRouter();
   const [copiedImport, setCopiedImport] = useState(false);
-  const { version: contextVersion } = useDocsVersion();
+  const { version: contextVersion, setVersion } = useDocsVersion();
   const activeVersion = version ?? contextVersion;
 
   const bundle = getVersionBundle(activeVersion);
   const basePath = getDocsBasePath(bundle.meta.version);
   const features = bundle.features;
   const feature = getFeatureForVersion(bundle.meta.version, slug);
-  if (!feature) {
-    return null;
-  }
+  const firstAvailableFeature = features[0];
 
   const idx = features.findIndex((f) => f.slug === slug);
   const prevFeature = idx > 0 ? features[idx - 1] : undefined;
-  const nextFeature = idx < features.length - 1 ? features[idx + 1] : undefined;
+  const nextFeature = idx >= 0 && idx < features.length - 1 ? features[idx + 1] : undefined;
 
   const handleCopyImport = () => {
     navigator.clipboard.writeText(`import { NestedComments } from 'dot-react-comment-lib';`);
@@ -116,7 +115,41 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
           </div>
 
           {/* Breadcrumb & Header */}
-          <div className={layoutStyles.headerCard}>
+          {!feature ? (
+            <div className={layoutStyles.headerCard}>
+              <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] mb-3">
+                Not available in {bundle.meta.shortLabel}
+              </div>
+              <h1 className="text-2xl font-extrabold tracking-tight mb-2">
+                This feature was added in v3.0.0
+              </h1>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-2xl mb-5">
+                <code className="font-mono text-xs">{slug}</code> is not included in{' '}
+                <strong>{bundle.meta.shortLabel}</strong> ({features.length} features available in
+                this version). Switch to the latest v3 release to view and test this module, or
+                pick an available feature from the sidebar.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setVersion(LATEST_VERSION)}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 cursor-pointer transition-opacity"
+                >
+                  Switch to v{LATEST_VERSION} (Latest)
+                </button>
+                {firstAvailableFeature && (
+                  <Link
+                    href={`${basePath}/features/${firstAvailableFeature.slug}`}
+                    className="px-4 py-2 rounded-xl text-sm font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-colors no-underline text-inherit"
+                  >
+                    View {firstAvailableFeature.title} →
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className={layoutStyles.headerCard}>
             <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-3">
               <Link href="/" className="hover:text-[var(--text-primary)]">
                 Directory
@@ -244,6 +277,8 @@ export const FeaturePageLayout: React.FC<FeaturePageLayoutProps> = ({
               </Link>
             )}
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>

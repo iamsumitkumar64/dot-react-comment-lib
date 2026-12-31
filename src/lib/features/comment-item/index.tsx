@@ -14,6 +14,20 @@ import { resolvePermission } from './comment-item.helper';
 import styles from './comment-item.module.css';
 import type { CommentItemProps } from './comment-item.type';
 
+/**
+ * Renders a single comment node including avatar, author header, tokenized body,
+ * attachments, reactions, action bar, inline edit/reply composers, collapsible
+ * `ThreadConnector`, and recursive nested replies.
+ *
+ * @param props.comment - Normalized comment node to render.
+ * @param props.depth - Current nesting depth (defaults to `0`).
+ * @param props.parentAuthorName - Parent author's name for "Replying to @Name" context pills.
+ * @returns The rendered comment item and its visible replies.
+ * @example
+ * ```tsx
+ * <CommentItem comment={normalizedComment} depth={0} />
+ * ```
+ */
 export function CommentItem<T = unknown>({
   comment,
   depth = 0,

@@ -11,6 +11,8 @@ import {
   INTEGRATION_LEVELS,
   IntegrationLevel,
 } from '../../data/features';
+import { REFERENCE_PRESETS } from '../../data/referencePresets';
+import { LATEST_VERSION } from '../../data/versions';
 import { FeatureCard } from './FeatureCard';
 import { StyledSelect } from './StyledSelect';
 import { CodeBlock } from './CodeBlock';
@@ -72,8 +74,10 @@ export function CommentsSection() {
 }`;
 
 export interface NpmDownloadStats {
-  monthly: number | null;
   total: number | null;
+  weekly: number | null;
+  monthly: number | null;
+  yearly: number | null;
 }
 
 export interface HomeDirectoryClientProps {
@@ -118,7 +122,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
     return features.filter((f) => {
       if (selectedCategory !== 'All' && f.category !== selectedCategory) return false;
       if (selectedLevel !== 'All' && f.level !== selectedLevel) return false;
-      if (onlyNew && f.badge !== 'New in Phase 1') return false;
+      if (onlyNew && f.badge !== 'New in v3') return false;
       if (q) {
         const hay = `${f.title} ${f.summary} ${f.category} ${f.propsUsed.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -154,7 +158,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--accent)]">
-                  <span>⚡ v3.0.0</span>
+                  <span>⚡ v{LATEST_VERSION}</span>
                   <span className="text-[var(--text-secondary)]">· React 18/19 · Zero UI Deps</span>
                 </div>
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-neutral-400/30 bg-neutral-500/10 text-[11px] font-medium text-neutral-400 dark:text-neutral-500 line-through decoration-neutral-400/60">
@@ -163,21 +167,30 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-neutral-400/30 bg-neutral-500/10 text-[11px] font-medium text-neutral-400 dark:text-neutral-500 line-through decoration-neutral-400/60">
                   v1.0.0
                 </span>
-                {npmStats && (npmStats.total !== null || npmStats.monthly !== null) && (
-                  <a
-                    href="https://www.npmjs.com/package/dot-react-comment-lib"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--accent-border)] bg-[var(--emerald-soft)] text-xs font-semibold text-[var(--accent)] hover:opacity-90 transition-opacity no-underline"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-[var(--emerald)] animate-pulse" aria-hidden="true" />
-                    <span>
-                      {npmStats.total !== null ? `${npmStats.total.toLocaleString()} downloads` : ''}
-                      {npmStats.total !== null && npmStats.monthly !== null ? ' · ' : ''}
-                      {npmStats.monthly !== null ? `${npmStats.monthly.toLocaleString()}/mo` : ''}
-                    </span>
-                  </a>
-                )}
+                {npmStats &&
+                  (npmStats.total !== null ||
+                    npmStats.weekly !== null ||
+                    npmStats.monthly !== null ||
+                    npmStats.yearly !== null) && (
+                    <a
+                      href="https://www.npmjs.com/package/dot-react-comment-lib"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--accent-border)] bg-[var(--emerald-soft)] text-xs font-semibold text-[var(--accent)] hover:opacity-90 transition-opacity no-underline"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[var(--emerald)] animate-pulse" aria-hidden="true" />
+                      <span>
+                        {[
+                          npmStats.total !== null ? `${npmStats.total.toLocaleString()} total` : null,
+                          npmStats.weekly !== null ? `${npmStats.weekly.toLocaleString()}/wk` : null,
+                          npmStats.monthly !== null ? `${npmStats.monthly.toLocaleString()}/mo` : null,
+                          npmStats.yearly !== null ? `${npmStats.yearly.toLocaleString()}/yr` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </a>
+                  )}
               </div>
 
               <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] mb-4">
@@ -210,7 +223,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
                   href="/references"
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity no-underline"
                 >
-                  16 Theme References →
+                  {REFERENCE_PRESETS.length} Theme References →
                 </Link>
                 <Link
                   href="/playground"
@@ -358,7 +371,7 @@ export const HomeDirectoryClient: React.FC<HomeDirectoryClientProps> = ({
                   : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              New in Phase 1 (4)
+              New in v3 (4)
             </button>
             {FEATURE_CATEGORIES.map((cat) => {
               const active = selectedCategory === cat;

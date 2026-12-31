@@ -3,6 +3,20 @@ import type { CommentFieldMapping } from '../types/schema.type';
 import { defaultFieldMapping } from './presets.constants';
 import { resolveValue } from './resolve-schema.helper';
 
+/**
+ * Normalizes a raw database/API comment row into a unified `NormalizedComment<T>`
+ * using either a custom `CommentFieldMapping<T>` or `defaultFieldMapping`.
+ * Recursively normalizes nested `replies` when present.
+ *
+ * @param rawItem - Raw comment object from your database or API.
+ * @param mapping - Optional field mapping (resolved from a preset or custom adapter).
+ * @param currentDepth - Initial nesting depth (defaults to `0`).
+ * @returns A normalized comment object with `raw` preserved.
+ * @example
+ * ```ts
+ * const normalized = normalizeComment(prismaRow, prismaSchemaMapping);
+ * ```
+ */
 export function normalizeComment<T = Record<string, unknown>>(
   rawItem: T,
   mapping?: CommentFieldMapping<T>,

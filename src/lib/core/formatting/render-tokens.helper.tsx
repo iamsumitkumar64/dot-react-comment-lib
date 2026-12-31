@@ -64,6 +64,23 @@ function renderToken(
   }
 }
 
+/**
+ * Parses a comment string and renders React nodes with XSS-safe external links,
+ * `**bold**` / `*italic*` / `` `code` `` formatting, and clickable `@mention` buttons.
+ *
+ * @param text - Raw comment text to tokenize and render.
+ * @param options - Formatting flags, `mentionUsers`, `onMentionClick`, and CSS class names.
+ * @returns React nodes representing the formatted comment body.
+ * @example
+ * ```tsx
+ * renderCommentTokens('Hi @priya, check https://react.dev and `code`', {
+ *   enableMentions: true,
+ *   enableBasicFormatting: true,
+ *   linkifyUrls: true,
+ *   onMentionClick: (user) => console.log(user),
+ * });
+ * ```
+ */
 export function renderCommentTokens(
   text: string,
   options: RenderTokensOptions = {}

@@ -1,3 +1,14 @@
+/**
+ * Formats a timestamp into a human-friendly relative string (e.g. `'Just now'`,
+ * `'5m ago'`, `'Yesterday'`, `'3d ago'`, or `'Dec 28'`).
+ *
+ * @param dateInput - Date instance, ISO string, or Unix timestamp in milliseconds.
+ * @returns Relative time string, or `''` if `dateInput` is nullish.
+ * @example
+ * ```ts
+ * formatRelativeTime('2026-12-31T08:00:00.000Z'); // e.g. '3h ago'
+ * ```
+ */
 export function formatRelativeTime(dateInput: Date | string | number | undefined | null): string {
   if (!dateInput) return '';
 

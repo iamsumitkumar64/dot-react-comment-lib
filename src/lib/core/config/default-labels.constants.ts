@@ -1,5 +1,13 @@
 import type { CommentLabels } from '../types/config.type';
 
+/**
+ * Default English UI labels and validation messages merged with user `labels`.
+ *
+ * @example
+ * ```ts
+ * const customLabels = { ...defaultLabels, postButton: 'Publish', title: 'Discussion' };
+ * ```
+ */
 export const defaultLabels: CommentLabels = {
   title: 'Comments',
   writeCommentPlaceholder: 'Write a thoughtful comment...',

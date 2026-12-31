@@ -14,6 +14,18 @@ import { MentionPopover } from './mention-popover';
 const EmojiPickerLazy = lazy(() => import('emoji-picker-react'));
 const EMPTY_MENTION_USERS: CommentMentionUser[] = [];
 
+/**
+ * Interactive comment/reply/edit composer with `@mention` autocomplete, emoji picker,
+ * drag-and-drop/paste file attachments, `localStorage` draft persistence, character counter,
+ * and `Cmd/Ctrl+Enter` submit shortcut.
+ *
+ * @param props - Composer mode (`isEdit`, `isReply`), `parentId`, `initialValue`, and callbacks.
+ * @returns The comment composer form.
+ * @example
+ * ```tsx
+ * <CommentComposer parentId="101" isReply autoFocus onCancel={() => setReplying(false)} />
+ * ```
+ */
 export const CommentComposer: React.FC<CommentComposerProps> = ({
   parentId = null,
   initialValue = '',

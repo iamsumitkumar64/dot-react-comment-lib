@@ -11,6 +11,19 @@ import { CommentItem } from '../comment-item';
 import { countAllComments, filterCommentsTree } from './comment-list.helper';
 import styles from './comment-list.module.css';
 
+/**
+ * Renders the comment section header (count badge, search bar, sort selector),
+ * top/bottom `CommentComposer`, root `CommentItem` tree (or focused drill-down),
+ * empty state, and "Load more" pagination button. Must be rendered inside `CommentProvider`.
+ *
+ * @returns The comment list UI.
+ * @example
+ * ```tsx
+ * <CommentProvider comments={tree} currentUser={user}>
+ *   <CommentList />
+ * </CommentProvider>
+ * ```
+ */
 export const CommentList: React.FC = () => {
   const {
     comments,

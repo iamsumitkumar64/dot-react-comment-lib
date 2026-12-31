@@ -1,3 +1,13 @@
+/**
+ * Extracts 1–2 uppercase initials from a user's display name for avatar fallbacks.
+ *
+ * @param name - Full name or username string.
+ * @returns Up to two uppercase characters, or `'?'` if `name` is empty.
+ * @example
+ * ```ts
+ * getInitials('Aarav Sharma'); // 'AS'
+ * ```
+ */
 export function getInitials(name?: string | null): string {
   if (!name) return '?';
   const parts = name.trim().split(/\s+/);
@@ -7,6 +17,17 @@ export function getInitials(name?: string | null): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+/**
+ * Deterministically hashes a string (such as a user's name or ID) into an HSL color
+ * for consistent avatar backgrounds.
+ *
+ * @param str - Input string to hash.
+ * @returns CSS `hsl(...)` color string, or `'#64748b'` when empty.
+ * @example
+ * ```ts
+ * stringToColor('Aarav Sharma'); // e.g. 'hsl(214, 65%, 45%)'
+ * ```
+ */
 export function stringToColor(str?: string | null): string {
   if (!str) return '#64748b';
   let hash = 0;

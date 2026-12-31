@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, type CSSProperties } from 'react';
+import { getVersionBundle } from '../../../data/versions';
 import { NestedComments, useCommentTree } from '../../../lib';
 import { CodeBlock } from '../CodeBlock';
+import { useDocsVersion } from '../DocsVersionProvider';
 import { DEMO_MENTION_USERS, DEMO_USERS, STANDARD_DEMO_COMMENTS } from './sampleData';
 
 type ThemePresetKey = 'default' | 'indigo' | 'emerald' | 'slate';
@@ -66,6 +68,8 @@ import { NestedComments } from 'dot-react-comment-lib';
 };
 
 export const FrameworkAdapterDemo: React.FC = () => {
+  const { version } = useDocsVersion();
+  const bundle = getVersionBundle(version);
   const [theme, setTheme] = useState<ThemePresetKey>('default');
   const { comments, addComment, editComment, deleteComment, reactToComment, pinComment } =
     useCommentTree({
@@ -75,9 +79,14 @@ export const FrameworkAdapterDemo: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-[var(--text-secondary)] m-0">
-        Pick a CSS token theme preset below — zero external UI dependencies required:
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[var(--text-secondary)] m-0">
+          Pick a CSS token theme preset below — zero external UI dependencies required:
+        </p>
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+          {bundle.meta.shortLabel} · {bundle.playground.installCommand}
+        </span>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         {(
           [

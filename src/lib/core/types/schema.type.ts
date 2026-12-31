@@ -7,7 +7,7 @@ export type CommentSchemaPreset =
   | 'prisma'
   | 'supabase'
   | 'snake-case'
-  /** @deprecated Use 'chat' or 'typeorm' instead. Will be removed in v3.0.0. */
+  /** @deprecated Use 'chat' or 'typeorm' instead. */
   | 'room-chat';
 
 export type KeyOrGetter<T, R> = keyof T | ((item: T) => R);
@@ -123,6 +123,6 @@ export interface SnakeCaseCommentLike {
 }
 
 export type ChatEntityLike = TypeOrmCommentLike;
-/** @deprecated Use `ChatEntityLike` or `TypeOrmCommentLike` instead. Will be removed in v3.0.0. */
+/** @deprecated Use `ChatEntityLike` or `TypeOrmCommentLike` instead. */
 export type RoomChatEntityLike = ChatEntityLike;
 export type NormalizeCommentFn<T> = (raw: T) => NormalizedComment<T>;

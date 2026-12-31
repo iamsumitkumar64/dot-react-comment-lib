@@ -1,5 +1,13 @@
 import type { NestedCommentsConfig } from '../types/config.type';
 
+/**
+ * Default configuration values merged with user `config` inside `CommentProvider`.
+ *
+ * @example
+ * ```ts
+ * const myConfig = { ...defaultConfig, enableMentions: true, voteMode: 'updown' as const };
+ * ```
+ */
 export const defaultConfig: Required<NestedCommentsConfig> = {
   enableNesting: true,
   maxDepth: Infinity,

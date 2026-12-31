@@ -6,6 +6,19 @@ import { getInitials, stringToColor } from '../../core/formatting/avatar.helper'
 import styles from './comment-avatar.module.css';
 import type { CommentAvatarProps } from './comment-avatar.type';
 
+/**
+ * Renders a user's avatar image or deterministic color-coded initials badge,
+ * respecting `config.showAvatars`, `config.avatarShape`, and `renderers.avatar`.
+ *
+ * @param props.author - Comment author metadata (`name`, `avatarUrl`, `id`).
+ * @param props.comment - Optional parent comment passed to `renderers.avatar`.
+ * @param props.size - Square avatar dimension in pixels (defaults to `32`).
+ * @returns The avatar element, or `null` if avatars are disabled.
+ * @example
+ * ```tsx
+ * <CommentAvatar author={{ id: 'u1', name: 'Priya Patel' }} size={34} />
+ * ```
+ */
 export function CommentAvatar<T = unknown>({
   author,
   comment,

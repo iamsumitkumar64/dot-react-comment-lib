@@ -182,7 +182,7 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
     title: '@Mentions & Async Search',
     category: 'Composer & Mentions',
     level: 'Configurable',
-    badge: 'New in Phase 1',
+    badge: 'New in v3',
     summary:
       'Trigger keyboard-navigable `@user` autocomplete in the composer, highlight mentions in comment bodies, and handle mention clicks.',
     useCases: [
@@ -222,7 +222,7 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
     title: 'Safe URL Linkify & Formatting',
     category: 'Composer & Mentions',
     level: 'Zero-Config',
-    badge: 'New in Phase 1',
+    badge: 'New in v3',
     summary:
       'Automatically turn URLs into safe external links and opt into lightweight inline formatting (`**bold**`, `*italic*`, `` `code` ``) with zero Markdown bloat.',
     useCases: [
@@ -369,7 +369,7 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
     title: 'Search & Highlighted Deep-Link',
     category: 'Search & Pagination',
     level: 'Configurable',
-    badge: 'New in Phase 1',
+    badge: 'New in v3',
     summary:
       'Filter comments by keyword or author in the header bar, and deep-link directly to any nested comment with automatic ancestor expansion.',
     useCases: [
@@ -403,7 +403,7 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
     title: 'Pagination & Lazy Reply Loading',
     category: 'Search & Pagination',
     level: 'Configurable',
-    badge: 'New in Phase 1',
+    badge: 'New in v3',
     summary:
       'Load top-level comments incrementally with `hasMore` / `onLoadMore`, and lazy-fetch remaining replies per thread via `onLoadReplies`.',
     useCases: [

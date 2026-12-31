@@ -13,6 +13,23 @@ export const metadata: Metadata = createRouteMetadata({
   path: '/',
 });
 
+function buildYearlyRanges(startDate: string, endDate: string): Array<[string, string]> {
+  const ranges: Array<[string, string]> = [];
+  let cursor = new Date(`${startDate}T00:00:00.000Z`);
+  const end = new Date(`${endDate}T00:00:00.000Z`);
+
+  while (cursor <= end) {
+    const chunkEnd = new Date(cursor);
+    chunkEnd.setUTCDate(chunkEnd.getUTCDate() + 364);
+    const boundedEnd = chunkEnd < end ? chunkEnd : end;
+    ranges.push([cursor.toISOString().slice(0, 10), boundedEnd.toISOString().slice(0, 10)]);
+    cursor = new Date(boundedEnd);
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  return ranges;
+}
+
 async function fetchNpmStats(): Promise<NpmDownloadStats> {
   const pkg = 'dot-react-comment-lib';
   const today = new Date().toISOString().slice(0, 10);
@@ -31,12 +48,21 @@ async function fetchNpmStats(): Promise<NpmDownloadStats> {
     }
   };
 
-  const [monthly, total] = await Promise.all([
+  // npm /downloads/point enforces an 18-month max range per request; chunk into <= 365-day windows.
+  const totalRanges = buildYearlyRanges('2024-01-01', today);
+  const [weekly, monthly, yearly, ...totalChunks] = await Promise.all([
+    fetchCount(`https://api.npmjs.org/downloads/point/last-week/${pkg}`),
     fetchCount(`https://api.npmjs.org/downloads/point/last-month/${pkg}`),
-    fetchCount(`https://api.npmjs.org/downloads/point/2024-01-01:${today}/${pkg}`),
+    fetchCount(`https://api.npmjs.org/downloads/point/last-year/${pkg}`),
+    ...totalRanges.map(([start, end]) =>
+      fetchCount(`https://api.npmjs.org/downloads/point/${start}:${end}/${pkg}`)
+    ),
   ]);
 
-  return { monthly, total };
+  const validChunks = totalChunks.filter((val): val is number => val !== null);
+  const total = validChunks.length > 0 ? validChunks.reduce((sum, val) => sum + val, 0) : null;
+
+  return { total, weekly, monthly, yearly };
 }
 
 export default async function HomePage() {

@@ -111,6 +111,22 @@ function parseFormattingTokens(
   return tokens;
 }
 
+/**
+ * Tokenizes comment text into structured segments (`text`, `url`, `bold`, `italic`,
+ * `code`, `mention`) for custom or headless rendering.
+ *
+ * @param text - Raw comment content string.
+ * @param options - Options controlling URL linkification, inline formatting, and `@mentions`.
+ * @returns Array of `CommentToken` objects.
+ * @example
+ * ```ts
+ * const tokens = parseCommentTokens('Hello @priya! Check https://react.dev', {
+ *   enableMentions: true,
+ *   linkifyUrls: true,
+ *   mentionUsers: [{ id: 'u2', name: 'Priya', handle: 'priya' }],
+ * });
+ * ```
+ */
 export function parseCommentTokens(
   text: string,
   options: ParseCommentTokensOptions = {}

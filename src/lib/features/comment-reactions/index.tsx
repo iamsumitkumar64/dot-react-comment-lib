@@ -10,6 +10,18 @@ import type { EmojiReactionPickerProps } from './comment-reactions.type';
 
 const EmojiPickerLazy = lazy(() => import('emoji-picker-react'));
 
+/**
+ * Displays reaction count chips for a comment and an interactive popover
+ * with quick-reaction emojis and a lazy-loaded full emoji picker.
+ *
+ * @param props.comment - Normalized comment containing `reactions`.
+ * @param props.canReact - Whether the current user can add/toggle reactions.
+ * @returns The reaction chips and picker trigger, or `null` if disabled.
+ * @example
+ * ```tsx
+ * <EmojiReactionPicker comment={comment} canReact />
+ * ```
+ */
 export function EmojiReactionPicker<T = unknown>({
   comment,
   canReact,

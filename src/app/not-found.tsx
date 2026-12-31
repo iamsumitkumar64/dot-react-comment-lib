@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BrandLogo } from '../components/showcase/BrandLogo';
+import { REFERENCE_PRESETS } from '../data/referencePresets';
 
 export default function NotFound() {
   return (
@@ -16,7 +17,7 @@ export default function NotFound() {
         This comment thread doesn&apos;t exist
       </h1>
       <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-lg mx-auto mb-8 leading-relaxed">
-        The page or feature route you requested could not be found. Jump back to the Feature Directory, explore the 16 UI Theme References, or test props in the Live Playground.
+        The page or feature route you requested could not be found. Jump back to the Feature Directory, explore the {REFERENCE_PRESETS.length} UI Theme References, or test props in the Live Playground.
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -36,7 +37,7 @@ export default function NotFound() {
           href="/references"
           className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-colors no-underline text-[var(--text-primary)]"
         >
-          16 Theme References
+          {REFERENCE_PRESETS.length} Theme References
         </Link>
         <Link
           href="/playground"

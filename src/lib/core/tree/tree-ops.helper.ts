@@ -7,6 +7,18 @@ function syncReplyDepths<T>(node: NormalizedComment<T>, depth: number, maxDepth:
   }
 }
 
+/**
+ * Converts a flat list of normalized comments into a cycle-safe nested tree
+ * by linking each item to its `parentId` and computing `depth` (clamped to `maxDepth`).
+ *
+ * @param comments - Flat array of `NormalizedComment<T>` items.
+ * @param maxDepth - Maximum depth value assigned to nested nodes (defaults to `Infinity`).
+ * @returns Array of root comments with nested `replies`.
+ * @example
+ * ```ts
+ * const tree = buildCommentTree(normalizedRows, 4);
+ * ```
+ */
 export function buildCommentTree<T = unknown>(
   comments: NormalizedComment<T>[],
   maxDepth = Infinity
@@ -57,6 +69,16 @@ export function buildCommentTree<T = unknown>(
   return rootComments;
 }
 
+/**
+ * Flattens a nested comment tree back into a pre-order linear array.
+ *
+ * @param tree - Nested array of root `NormalizedComment<T>` nodes.
+ * @returns Flat array containing every comment in depth-first order.
+ * @example
+ * ```ts
+ * const allComments = flattenCommentTree(tree);
+ * ```
+ */
 export function flattenCommentTree<T = unknown>(
   tree: NormalizedComment<T>[]
 ): NormalizedComment<T>[] {
@@ -75,6 +97,17 @@ export function flattenCommentTree<T = unknown>(
   return result;
 }
 
+/**
+ * Recursively searches a comment tree for a comment matching `id`.
+ *
+ * @param tree - Nested array of `NormalizedComment<T>` nodes.
+ * @param id - Target comment ID to find.
+ * @returns The matching `NormalizedComment<T>`, or `null` if not found.
+ * @example
+ * ```ts
+ * const target = findCommentInTree(tree, 'comment-42');
+ * ```
+ */
 export function findCommentInTree<T = unknown>(
   tree: NormalizedComment<T>[],
   id: string
@@ -89,6 +122,20 @@ export function findCommentInTree<T = unknown>(
   return null;
 }
 
+/**
+ * Immutably inserts a new comment as a root node (when `parentId` is `null`)
+ * or as a child reply under the matching `parentId`, updating `depth`.
+ *
+ * @param tree - Current comment tree.
+ * @param newComment - Normalized comment to insert.
+ * @param parentId - Parent comment ID, or `null` to prepend at root.
+ * @param maxDepth - Maximum depth clamp (defaults to `Infinity`).
+ * @returns A new comment tree with `newComment` inserted.
+ * @example
+ * ```ts
+ * const nextTree = insertCommentInTree(tree, newComment, 'parent-1');
+ * ```
+ */
 export function insertCommentInTree<T = unknown>(
   tree: NormalizedComment<T>[],
   newComment: NormalizedComment<T>,
@@ -129,6 +176,18 @@ export function insertCommentInTree<T = unknown>(
   return nextTree;
 }
 
+/**
+ * Immutably updates a single comment matching `id` anywhere in the tree.
+ *
+ * @param tree - Current comment tree.
+ * @param id - ID of the comment to update.
+ * @param updater - Pure transform function receiving the matched comment.
+ * @returns A new comment tree with the updated node.
+ * @example
+ * ```ts
+ * const nextTree = updateCommentInTree(tree, '101', (c) => ({ ...c, isPinned: true }));
+ * ```
+ */
 export function updateCommentInTree<T = unknown>(
   tree: NormalizedComment<T>[],
   id: string,
@@ -148,6 +207,19 @@ export function updateCommentInTree<T = unknown>(
   });
 }
 
+/**
+ * Immutably soft-deletes (clears content and sets `deletedAt`) or permanently
+ * removes a comment matching `id` from the tree.
+ *
+ * @param tree - Current comment tree.
+ * @param id - ID of the comment to delete.
+ * @param softDelete - When `true` (default), keeps the node as a deleted placeholder; when `false`, removes it.
+ * @returns A new comment tree reflecting the deletion.
+ * @example
+ * ```ts
+ * const nextTree = deleteCommentInTree(tree, '101', true);
+ * ```
+ */
 export function deleteCommentInTree<T = unknown>(
   tree: NormalizedComment<T>[],
   id: string,

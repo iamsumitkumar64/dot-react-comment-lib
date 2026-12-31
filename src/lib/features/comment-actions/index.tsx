@@ -14,6 +14,22 @@ import { useCommentContext } from '../../core/context/comment-context';
 import styles from './comment-actions.module.css';
 import type { CommentActionsProps } from './comment-actions.type';
 
+/**
+ * Renders the action bar for a comment: upvote/downvote controls, Reply, Edit,
+ * Pin/Unpin, Copy Link, Report, and Delete (with confirmation dialog).
+ *
+ * @param props.comment - Target normalized comment.
+ * @param props.canReply - Whether the Reply button is shown.
+ * @param props.canEdit - Whether the Edit button is shown.
+ * @param props.canDelete - Whether the Delete button is shown.
+ * @param props.canPin - Whether the Pin/Unpin button is shown.
+ * @param props.canReport - Whether the Report button is shown.
+ * @returns The actions bar, or `null` if deleted or no actions are permitted.
+ * @example
+ * ```tsx
+ * <CommentActions comment={comment} canReply canEdit canDelete canPin={false} canReport />
+ * ```
+ */
 export function CommentActions<T = unknown>({
   comment,
   canReply,

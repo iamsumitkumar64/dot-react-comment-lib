@@ -8,6 +8,14 @@ import type {
   TypeOrmCommentLike,
 } from '../types/schema.type';
 
+/**
+ * Flexible fallback field mapping supporting camelCase, snake_case, and nested `author`/`user` shapes.
+ *
+ * @example
+ * ```ts
+ * const normalized = normalizeComment(row, defaultFieldMapping);
+ * ```
+ */
 export const defaultFieldMapping: CommentFieldMapping<Record<string, unknown>> = {
   idKey: (item) => String(item.id || item._id || item.uuid || ''),
   parentIdKey: (item) =>
@@ -51,6 +59,14 @@ export const defaultFieldMapping: CommentFieldMapping<Record<string, unknown>> =
   repliesKey: (item) => (item.replies ?? item.children) as Record<string, unknown>[] | undefined,
 };
 
+/**
+ * Field mapping preset for TypeORM entities (`uuid`, `message_parent_uuid`, `message`, `created_at`, `user`).
+ *
+ * @example
+ * ```tsx
+ * <NestedComments comments={rows} schema={typeOrmSchemaMapping} />
+ * ```
+ */
 export const typeOrmSchemaMapping: CommentFieldMapping<TypeOrmCommentLike> = {
   idKey: 'uuid',
   parentIdKey: 'message_parent_uuid',
@@ -81,6 +97,14 @@ export const typeOrmSchemaMapping: CommentFieldMapping<TypeOrmCommentLike> = {
   replyCountKey: 'reply_count',
 };
 
+/**
+ * Field mapping preset for Prisma models (`id`, `parentId`, `content`, `createdAt`, `author`/`user`, `_count.replies`).
+ *
+ * @example
+ * ```tsx
+ * <NestedComments comments={rows} schema={prismaSchemaMapping} />
+ * ```
+ */
 export const prismaSchemaMapping: CommentFieldMapping<PrismaCommentLike> = {
   idKey: 'id',
   parentIdKey: 'parentId',
@@ -103,6 +127,14 @@ export const prismaSchemaMapping: CommentFieldMapping<PrismaCommentLike> = {
   repliesKey: 'replies',
 };
 
+/**
+ * Field mapping preset for Supabase rows (`id`, `parent_id`, `content`/`body`, `created_at`, `profiles`).
+ *
+ * @example
+ * ```tsx
+ * <NestedComments comments={rows} schema={supabaseSchemaMapping} />
+ * ```
+ */
 export const supabaseSchemaMapping: CommentFieldMapping<SupabaseCommentLike> = {
   idKey: 'id',
   parentIdKey: 'parent_id',
@@ -124,6 +156,14 @@ export const supabaseSchemaMapping: CommentFieldMapping<SupabaseCommentLike> = {
   replyCountKey: 'reply_count',
 };
 
+/**
+ * Field mapping preset for flat snake_case API/SQL payloads (`parent_id`, `created_at`, `author_id`, `author_name`).
+ *
+ * @example
+ * ```tsx
+ * <NestedComments comments={rows} schema={snakeCaseSchemaMapping} />
+ * ```
+ */
 export const snakeCaseSchemaMapping: CommentFieldMapping<SnakeCaseCommentLike> = {
   idKey: 'id',
   parentIdKey: 'parent_id',
@@ -142,7 +182,15 @@ export const snakeCaseSchemaMapping: CommentFieldMapping<SnakeCaseCommentLike> =
   replyCountKey: 'reply_count',
 };
 
+/**
+ * Field mapping preset for chat/room-message entities (alias of `typeOrmSchemaMapping`).
+ *
+ * @example
+ * ```tsx
+ * <NestedComments comments={rows} schema={chatSchemaMapping} />
+ * ```
+ */
 export const chatSchemaMapping: CommentFieldMapping<ChatEntityLike> = typeOrmSchemaMapping;
 
-/** @deprecated Use `chatSchemaMapping` or `typeOrmSchemaMapping` instead. Will be removed in v3.0.0. */
+/** @deprecated Use `chatSchemaMapping` or `typeOrmSchemaMapping` instead. */
 export const roomChatSchemaMapping: CommentFieldMapping<RoomChatEntityLike> = chatSchemaMapping;

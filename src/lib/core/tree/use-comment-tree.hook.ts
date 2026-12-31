@@ -23,6 +23,28 @@ export interface UseCommentTreeOptions<T = Record<string, unknown>> {
   onError?: (error: unknown) => void;
 }
 
+/**
+ * Stateful React hook for managing a normalized, sorted comment tree with
+ * optimistic CRUD helpers (`addComment`, `editComment`, `deleteComment`,
+ * `reactToComment`, `voteComment`, `pinComment`) and automatic snapshot rollback
+ * via `runOptimistic()`.
+ *
+ * @param options - Initial raw rows, `schema` preset/mapping, sorting, `currentUser`, and `onError`.
+ * @returns Sorted `comments` tree, mutation helpers, `runOptimistic`, and `totalComments`.
+ * @example
+ * ```tsx
+ * const { comments, addComment, runOptimistic } = useCommentTree({
+ *   initialData: rows,
+ *   schema: 'prisma',
+ *   currentUser,
+ * });
+ *
+ * await runOptimistic(
+ *   () => addComment('Nice post!', null),
+ *   () => api.postComment('Nice post!')
+ * );
+ * ```
+ */
 export function useCommentTree<T = Record<string, unknown>>({
   initialData = [],
   schema,

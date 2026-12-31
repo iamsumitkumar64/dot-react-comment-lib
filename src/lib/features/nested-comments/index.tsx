@@ -11,6 +11,23 @@ import '../../theme/tokens.css';
 import { CommentList } from '../comment-list';
 import styles from './nested-comments.module.css';
 
+/**
+ * Full-featured, zero-dependency nested threaded comments widget.
+ * Normalizes raw database rows via `schema`, builds a cycle-safe comment tree,
+ * wraps children in `CommentProvider`, and renders `CommentList`.
+ *
+ * @param props - Configuration, data, callbacks, permissions, labels, and slot overrides.
+ * @returns The rendered threaded comments container.
+ * @example
+ * ```tsx
+ * <NestedComments
+ *   comments={rows}
+ *   schema="prisma"
+ *   currentUser={{ id: 'u1', name: 'Aarav', role: 'Admin' }}
+ *   onSubmitComment={({ content, parentId }) => api.create({ content, parentId })}
+ * />
+ * ```
+ */
 export function NestedComments<T = Record<string, unknown>>({
   comments: rawComments = [],
   schema,
