@@ -112,18 +112,6 @@
   margin-top: 14px;
 }
 
-.focusedBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  margin-bottom: 12px;
-  border-radius: var(--drc-radius-sm);
-  border: 1px solid var(--drc-border);
-  background-color: var(--drc-surface-subtle);
-}
-
 @media (max-width: 640px) {
   .header {
     gap: 10px;

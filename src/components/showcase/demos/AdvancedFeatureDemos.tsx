@@ -1,12 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { getFeatureForVersion } from '../../../data/versions';
 import { NestedComments, useCommentTree } from '../../../lib';
 import { CodeBlock } from '../CodeBlock';
-import { useDocsVersion } from '../DocsVersionProvider';
-import { Alert, Box, Button, FormControlLabel, Paper, Switch, Typography } from './DemoPrimitives';
-import { useFeatureSubOption } from './useFeatureSubOption';
+import { Alert, Box, Button, FormControlLabel, Paper, Switch } from './DemoPrimitives';
 import { DEMO_USERS, STANDARD_DEMO_COMMENTS } from './sampleData';
 
 export const PermissionsDemo: React.FC = () => {
@@ -434,57 +431,17 @@ export function OptimisticRollbackExample() {
   );
 };
 
-const CUSTOM_STYLE_OPTIONS = ['slot-styles', 'attachments-drafts', 'renderers-permalink'] as const;
-type CustomStyleOption = (typeof CUSTOM_STYLE_OPTIONS)[number];
-
-const CUSTOM_STYLE_META: Record<CustomStyleOption, { label: string; summary: string }> = {
-  'slot-styles': {
-    label: 'Slot Styles & Labels',
-    summary: 'Customize avatar visibility, card styles via `styles`, and copy via `labels`.',
-  },
-  'attachments-drafts': {
-    label: 'Attachments & Drafts',
-    summary: 'Enable image/file attachments, localStorage draft auto-save, and live character counter.',
-  },
-  'renderers-permalink': {
-    label: 'Extra Renderers & Permalink',
-    summary: 'Inject custom authorBadge / composerToolbarExtra renderers and copyable comment permalinks.',
-  },
-};
-
 export const CustomStylesRenderersDemo: React.FC = () => {
-  const { version } = useDocsVersion();
-  const versionFeature = getFeatureForVersion(version, 'custom-styles-renderers');
-  const availableOptions = useMemo(() => {
-    const ids = versionFeature?.subOptions?.map((o) => o.id as CustomStyleOption) ?? [];
-    return ids.length > 0 ? ids : (['slot-styles'] as CustomStyleOption[]);
-  }, [versionFeature]);
-
-  const [rawActiveOption, selectOption] = useFeatureSubOption<CustomStyleOption>(
-    'custom-styles-renderers',
-    CUSTOM_STYLE_OPTIONS,
-    'slot-styles'
-  );
-  const activeOption = availableOptions.includes(rawActiveOption)
-    ? rawActiveOption
-    : availableOptions[0];
-
   const [showAvatars, setShowAvatars] = useState(true);
   const [roundedBubble, setRoundedBubble] = useState(true);
-  const [enableAttachments, setEnableAttachments] = useState(true);
-  const [persistDrafts, setPersistDrafts] = useState(true);
-  const [showCharacterCount, setShowCharacterCount] = useState(true);
-  const [showExtraRenderers, setShowExtraRenderers] = useState(true);
-  const [enablePermalink, setEnablePermalink] = useState(true);
 
   const { comments, addComment } = useCommentTree({
     initialData: STANDARD_DEMO_COMMENTS.slice(0, 2),
     currentUser: DEMO_USERS.admin,
   });
 
-  const liveCode = useMemo(() => {
-    if (activeOption === 'slot-styles') {
-      return `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
+  const liveCode = useMemo(
+    () => `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
 
 const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
 
@@ -500,188 +457,48 @@ export function CustomStylesExample() {
     <NestedComments
       comments={comments}
       currentUser={currentUser}
-      config={{
-        showAvatars: ${showAvatars},
-        avatarShape: 'rounded',
-      }}
+      config={{ showAvatars: ${showAvatars}, avatarShape: 'rounded' }}
       labels={{ title: 'Community Discussion', postButton: 'Publish' }}
-      styles={${
-        roundedBubble
-          ? `{
+      styles={${roundedBubble
+        ? `{
         commentItem: {
-          padding: '12px',
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
+          p: 1.5,
+          borderRadius: 2.5,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.default',
         },
-        composerSubmitButton: { borderRadius: 999 },
+        composerSubmitButton: { borderRadius: 99 },
       }`
-          : '{}'
+        : '{}'
       }}
       onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
     />
   );
-}`;
-    }
-
-    if (activeOption === 'attachments-drafts') {
-      return `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
-
-const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
-
-const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
-
-export function AttachmentsAndDraftsExample() {
-  const { comments, addComment } = useCommentTree({
-    initialData: initialComments,
-    currentUser,
-  });
-
-  return (
-    <NestedComments
-      comments={comments}
-      currentUser={currentUser}
-      config={{
-        enableAttachments: ${enableAttachments},
-        persistDrafts: ${persistDrafts},
-        draftKey: 'custom-demo',
-        showCharacterCount: ${showCharacterCount},
-      }}
-      onSubmitComment={({ content, parentId, attachments }) =>
-        addComment(content, parentId, currentUser, attachments)
-      }
-    />
+}`,
+    [showAvatars, roundedBubble]
   );
-}`;
-    }
-
-    return `import { NestedComments, useCommentTree } from 'dot-react-comment-lib';
-
-const currentUser = ${JSON.stringify(DEMO_USERS.admin, null, 2)};
-
-const initialComments = ${JSON.stringify(STANDARD_DEMO_COMMENTS.slice(0, 2), null, 2)};
-
-export function RenderersAndPermalinkExample() {
-  const { comments, addComment } = useCommentTree({
-    initialData: initialComments,
-    currentUser,
-  });
-
-  return (
-    <NestedComments
-      comments={comments}
-      currentUser={currentUser}
-      ${enablePermalink ? 'getCommentUrl={(c) => `#comment-${c.id}`}' : ''}
-      renderers={${
-        showExtraRenderers
-          ? `{
-        authorBadge: (author) => <span>✓ {author.role}</span>,
-        composerToolbarExtra: () => <span>Draft auto-saved</span>,
-      }`
-          : '{}'
-      }}
-      onSubmitComment={({ content, parentId }) => addComment(content, parentId)}
-    />
-  );
-}`;
-  }, [activeOption, showAvatars, roundedBubble, enableAttachments, persistDrafts, showCharacterCount, showExtraRenderers, enablePermalink]);
 
   return (
     <Box>
-      <div className="mb-3">
-        <div className="flex flex-wrap gap-1.5 mb-1.5">
-          {availableOptions.map((opt) => (
-            <Button
-              key={opt}
-              size="small"
-              variant={activeOption === opt ? 'contained' : 'outlined'}
-              onClick={() => selectOption(opt)}
-            >
-              {CUSTOM_STYLE_META[opt].label}
-            </Button>
-          ))}
-        </div>
-        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-          {CUSTOM_STYLE_META[activeOption].summary}
-        </Typography>
-      </div>
-
       <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-        {activeOption === 'slot-styles' && (
-          <>
-            <FormControlLabel
-              control={<Switch checked={showAvatars} onChange={(e) => setShowAvatars(e.target.checked)} size="small" />}
-              label="showAvatars"
-            />
-            <FormControlLabel
-              control={<Switch checked={roundedBubble} onChange={(e) => setRoundedBubble(e.target.checked)} size="small" />}
-              label="Bubble card styles"
-            />
-          </>
-        )}
-
-        {activeOption === 'attachments-drafts' && (
-          <>
-            <FormControlLabel
-              control={<Switch checked={enableAttachments} onChange={(e) => setEnableAttachments(e.target.checked)} size="small" />}
-              label="enableAttachments"
-            />
-            <FormControlLabel
-              control={<Switch checked={persistDrafts} onChange={(e) => setPersistDrafts(e.target.checked)} size="small" />}
-              label="persistDrafts"
-            />
-            <FormControlLabel
-              control={<Switch checked={showCharacterCount} onChange={(e) => setShowCharacterCount(e.target.checked)} size="small" />}
-              label="showCharacterCount"
-            />
-          </>
-        )}
-
-        {activeOption === 'renderers-permalink' && (
-          <>
-            <FormControlLabel
-              control={<Switch checked={showExtraRenderers} onChange={(e) => setShowExtraRenderers(e.target.checked)} size="small" />}
-              label="Extra renderers"
-            />
-            <FormControlLabel
-              control={<Switch checked={enablePermalink} onChange={(e) => setEnablePermalink(e.target.checked)} size="small" />}
-              label="getCommentUrl (Permalink)"
-            />
-          </>
-        )}
+        <FormControlLabel
+          control={<Switch checked={showAvatars} onChange={(e) => setShowAvatars(e.target.checked)} size="small" />}
+          label="showAvatars"
+        />
+        <FormControlLabel
+          control={<Switch checked={roundedBubble} onChange={(e) => setRoundedBubble(e.target.checked)} size="small" />}
+          label="Bubble card styles"
+        />
       </Paper>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2.5, mb: 2.5 }}>
         <NestedComments
           comments={comments}
           currentUser={DEMO_USERS.admin}
-          config={{
-            showAvatars: activeOption === 'slot-styles' ? showAvatars : true,
-            avatarShape: 'rounded',
-            enableAttachments: activeOption === 'attachments-drafts' ? enableAttachments : false,
-            persistDrafts: activeOption === 'attachments-drafts' ? persistDrafts : false,
-            draftKey: 'custom-demo',
-            showCharacterCount: activeOption === 'attachments-drafts' ? showCharacterCount : false,
-          }}
-          getCommentUrl={activeOption === 'renderers-permalink' && enablePermalink ? (c) => `#comment-${c.id}` : undefined}
+          config={{ showAvatars, avatarShape: 'rounded' }}
           labels={{ title: 'Community Discussion', postButton: 'Publish' }}
-          renderers={
-            activeOption === 'renderers-permalink' && showExtraRenderers
-              ? {
-                  authorBadge: (author) =>
-                    author.role ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent)]">
-                        ✓ {author.role}
-                      </span>
-                    ) : null,
-                  composerToolbarExtra: () => (
-                    <span className="text-[11px] text-[var(--text-secondary)] px-1.5">
-                      Draft auto-saved
-                    </span>
-                  ),
-                }
-              : undefined
-          }
           styles={
-            activeOption === 'slot-styles' && roundedBubble
+            roundedBubble
               ? {
                   commentItem: {
                     padding: '12px',
@@ -693,14 +510,14 @@ export function RenderersAndPermalinkExample() {
                 }
               : {}
           }
-          onSubmitComment={({ content, parentId, attachments }) => {
-            addComment(content, parentId, DEMO_USERS.admin, attachments);
+          onSubmitComment={({ content, parentId }) => {
+            addComment(content, parentId);
           }}
         />
       </Paper>
       <CodeBlock
         code={liveCode}
-        title={`${CUSTOM_STYLE_META[activeOption].label} (${activeOption})`}
+        title="CustomStylesAndLabels.tsx (with data & live params)"
         maxHeightClassName="max-h-[420px] overflow-y-auto"
       />
     </Box>

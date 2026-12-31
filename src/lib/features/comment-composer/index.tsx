@@ -2,15 +2,9 @@
 
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/button';
-import {
-  CloseIcon,
-  EmojiIcon,
-  FileIcon,
-  PaperclipIcon,
-  SendIcon,
-} from '../../components/icons/icons';
+import { CloseIcon, EmojiIcon, SendIcon } from '../../components/icons/icons';
 import { useCommentContext } from '../../core/context/comment-context';
-import type { CommentAttachment, CommentMentionUser } from '../../core/types/comment.type';
+import type { CommentMentionUser } from '../../core/types/comment.type';
 import { CommentAvatar } from '../comment-avatar';
 import { validateCommentContent } from './comment-composer.helper';
 import styles from './comment-composer.module.css';
@@ -19,10 +13,6 @@ import { MentionPopover } from './mention-popover';
 
 const EmojiPickerLazy = lazy(() => import('emoji-picker-react'));
 const EMPTY_MENTION_USERS: CommentMentionUser[] = [];
-
-function getDraftStorageKey(draftKey: string, parentId: string | null): string {
-  return `drc-draft:${draftKey}:${parentId ?? 'root'}`;
-}
 
 export const CommentComposer: React.FC<CommentComposerProps> = ({
   parentId = null,
@@ -44,13 +34,10 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
     renderers,
     mentionUsers = EMPTY_MENTION_USERS,
     onSearchMentions,
-    onUploadAttachment,
     handleSubmitComment,
   } = useCommentContext();
 
   const [content, setContent] = useState(initialValue);
-  const [attachments, setAttachments] = useState<CommentAttachment[]>([]);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -61,44 +48,6 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
   const [mentionActiveIdx, setMentionActiveIdx] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const emojiContainerRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const storageKey = getDraftStorageKey(config.draftKey, parentId);
-
-  useEffect(() => {
-    if (!config.persistDrafts || isEdit || initialValue) return;
-    try {
-      const saved = window.localStorage.getItem(storageKey);
-      if (saved) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setContent(saved);
-      }
-    } catch {
-      // Ignore storage access errors in restricted environments
-    }
-  }, [config.persistDrafts, isEdit, initialValue, storageKey]);
-
-  const updateDraft = (nextValue: string) => {
-    if (!config.persistDrafts || isEdit) return;
-    try {
-      if (nextValue.trim()) {
-        window.localStorage.setItem(storageKey, nextValue);
-      } else {
-        window.localStorage.removeItem(storageKey);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  };
-
-  const clearDraft = () => {
-    if (!config.persistDrafts || isEdit) return;
-    try {
-      window.localStorage.removeItem(storageKey);
-    } catch {
-      // Ignore storage access errors
-    }
-  };
 
   useEffect(() => {
     if (!emojiOpen) return;
@@ -167,14 +116,11 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
           isReply,
           autoFocus,
           onCancel,
-          onSubmit: async (text, nextAttachments) => {
+          onSubmit: async (text) => {
             const ok = onSubmitOverride
               ? await onSubmitOverride(text)
-              : await handleSubmitComment(text, parentId, nextAttachments);
-            if (ok !== false) {
-              clearDraft();
-              onSuccess?.();
-            }
+              : await handleSubmitComment(text, parentId);
+            if (ok !== false) onSuccess?.();
             return ok;
           },
         })}
@@ -210,7 +156,6 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
     const next = `${before}${inserted}${after}`;
     const nextCaret = before.length + inserted.length;
     setContent(next);
-    updateDraft(next);
     setError(null);
     setMentionQuery(null);
     setMentionStartIdx(-1);
@@ -221,38 +166,6 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
         el.setSelectionRange(nextCaret, nextCaret);
       }
     }, 0);
-  };
-
-  const handleFilesSelected = async (files: FileList | File[] | null) => {
-    if (!files || !config.enableAttachments || isEdit) return;
-    const remaining = Math.max(0, config.maxAttachments - attachments.length);
-    const batch = Array.from(files).slice(0, remaining);
-    if (batch.length === 0) return;
-
-    setUploading(true);
-    try {
-      const uploaded: CommentAttachment[] = [];
-      for (const file of batch) {
-        if (onUploadAttachment) {
-          uploaded.push(await onUploadAttachment(file));
-        } else {
-          const isImage = file.type.startsWith('image/');
-          uploaded.push({
-            id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            url: URL.createObjectURL(file),
-            name: file.name,
-            mimeType: file.type,
-            size: file.size,
-            type: isImage ? 'image' : 'file',
-          });
-        }
-      }
-      setAttachments((prev) => [...prev, ...uploaded]);
-    } catch {
-      setError('Failed to attach file.');
-    } finally {
-      setUploading(false);
-    }
   };
 
   const submitForm = async (e?: React.FormEvent) => {
@@ -269,12 +182,10 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
       const trimmed = content.trim();
       const ok = onSubmitOverride
         ? await onSubmitOverride(trimmed)
-        : await handleSubmitComment(trimmed, parentId, attachments);
+        : await handleSubmitComment(trimmed, parentId);
       if (ok !== false) {
         setContent('');
-        setAttachments([]);
         setMentionQuery(null);
-        clearDraft();
         onSuccess?.();
       } else {
         setError('Unable to submit comment. Please try again.');
@@ -298,15 +209,6 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
   return (
     <form
       onSubmit={submitForm}
-      onDragOver={(e) => {
-        if (config.enableAttachments && !isEdit) e.preventDefault();
-      }}
-      onDrop={(e) => {
-        if (config.enableAttachments && !isEdit && e.dataTransfer.files?.length) {
-          e.preventDefault();
-          handleFilesSelected(e.dataTransfer.files);
-        }
-      }}
       className={[styles.composer, classes.composer].filter(Boolean).join(' ')}
       style={customStyles.composer}
     >
@@ -319,14 +221,8 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
             onChange={(e) => {
               const val = e.target.value;
               setContent(val);
-              updateDraft(val);
               if (error) setError(null);
               updateMentionTrigger(val, e.target.selectionStart ?? val.length);
-            }}
-            onPaste={(e) => {
-              if (config.enableAttachments && !isEdit && e.clipboardData.files?.length) {
-                handleFilesSelected(e.clipboardData.files);
-              }
             }}
             onKeyDown={(e) => {
               if (showMentions && activeMentionUsers.length > 0) {
@@ -380,115 +276,45 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
             />
           )}
 
-          {attachments.length > 0 && (
-            <div className={styles.attachmentsRow}>
-              {attachments.map((att) => (
-                <div key={att.id} className={styles.attachmentChip}>
-                  {att.type === 'image' ? (
-                    <img src={att.url} alt={att.name} className={styles.attachmentThumb} />
-                  ) : (
-                    <FileIcon size={14} />
-                  )}
-                  <span className={styles.attachmentName}>{att.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${att.name}`}
-                    onClick={() =>
-                      setAttachments((prev) => prev.filter((item) => item.id !== att.id))
-                    }
-                    className={styles.attachmentRemove}
-                  >
-                    <CloseIcon size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
           {error && <div className={styles.error}>{error}</div>}
 
           <div className={styles.toolbar} style={customStyles.composerToolbar}>
-            <div className={styles.toolbarLeft}>
-              <div ref={emojiContainerRef} className={styles.emojiWrap}>
-                {config.enableEmojiPicker && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    ariaLabel="Insert emoji"
-                    title="Insert emoji"
-                    onClick={() => setEmojiOpen((o) => !o)}
-                    style={customStyles.composerEmojiButton}
-                  >
-                    <EmojiIcon size={16} />
-                  </Button>
-                )}
-                {emojiOpen && (
-                  <div className={styles.emojiPopover}>
-                    <Suspense
-                      fallback={<div className={styles.emojiLoading}>Loading emoji picker...</div>}
-                    >
-                      <EmojiPickerLazy
-                        width={300}
-                        height={340}
-                        onEmojiClick={(emojiData) => {
-                          setContent((prev) => {
-                            const next = `${prev}${emojiData.emoji}`;
-                            updateDraft(next);
-                            return next;
-                          });
-                          setError(null);
-                          setEmojiOpen(false);
-                        }}
-                      />
-                    </Suspense>
-                  </div>
-                )}
-              </div>
-
-              {config.enableAttachments && !isEdit && (
-                <>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    accept={config.acceptedFileTypes}
-                    className={styles.hiddenInput}
-                    onChange={(e) => {
-                      handleFilesSelected(e.target.files);
-                      e.target.value = '';
-                    }}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    ariaLabel={labels.attachFileAction}
-                    title={labels.attachFileAction}
-                    disabled={uploading || attachments.length >= config.maxAttachments}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <PaperclipIcon size={15} />
-                    {uploading && <span>{labels.uploadingAttachment}</span>}
-                  </Button>
-                </>
+            <div ref={emojiContainerRef} className={styles.emojiWrap}>
+              {config.enableEmojiPicker && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  ariaLabel="Insert emoji"
+                  title="Insert emoji"
+                  onClick={() => setEmojiOpen((o) => !o)}
+                  style={customStyles.composerEmojiButton}
+                >
+                  <EmojiIcon size={16} />
+                </Button>
               )}
-
-              {renderers.composerToolbarExtra?.({ parentId, isEdit })}
+              {emojiOpen && (
+                <div className={styles.emojiPopover}>
+                  <Suspense fallback={<div className={styles.emojiLoading}>Loading emoji picker...</div>}>
+                    <EmojiPickerLazy
+                      width={300}
+                      height={340}
+                      onEmojiClick={(emojiData) => {
+                        setContent((prev) => `${prev}${emojiData.emoji}`);
+                        setError(null);
+                        setEmojiOpen(false);
+                      }}
+                    />
+                  </Suspense>
+                </div>
+              )}
             </div>
 
             <div className={styles.actions}>
-              {config.showCharacterCount && (
-                <span className={styles.charCount}>
-                  {content.length} / {config.maxContentLength}
-                </span>
-              )}
               {onCancel && (
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => {
-                    clearDraft();
-                    onCancel();
-                  }}
+                  onClick={onCancel}
                   disabled={submitting}
                   style={customStyles.composerCancelButton}
                 >
@@ -500,7 +326,7 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
                 type="submit"
                 variant="primary"
                 size="sm"
-                disabled={submitting || uploading}
+                disabled={submitting}
                 style={customStyles.composerSubmitButton}
               >
                 <SendIcon size={14} />

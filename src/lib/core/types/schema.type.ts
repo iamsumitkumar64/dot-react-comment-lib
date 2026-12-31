@@ -25,9 +25,6 @@ export interface CommentFieldMapping<T = Record<string, unknown>> {
   authorAvatarKey?: KeyOrGetter<T, string | null | undefined>;
   authorRoleKey?: KeyOrGetter<T, string | null | undefined>;
   reactionsKey?: KeyOrGetter<T, import('./comment.type').CommentReaction[] | undefined>;
-  voteScoreKey?: KeyOrGetter<T, number | undefined>;
-  userVoteKey?: KeyOrGetter<T, import('./comment.type').CommentVoteDirection | undefined>;
-  attachmentsKey?: KeyOrGetter<T, import('./comment.type').CommentAttachment[] | undefined>;
   isPinnedKey?: KeyOrGetter<T, boolean | undefined>;
   replyCountKey?: KeyOrGetter<T, number | undefined>;
   repliesKey?: KeyOrGetter<T, T[] | undefined>;

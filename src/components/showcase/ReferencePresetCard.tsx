@@ -93,7 +93,7 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
 }) => {
   const [view, setView] = useState<'preview' | 'code'>('preview');
 
-  const { comments, addComment, reactToComment, voteComment } = useCommentTree({
+  const { comments, addComment, reactToComment } = useCommentTree({
     initialData: STANDARD_DEMO_COMMENTS.slice(0, 2),
     currentUser: DEMO_USERS.admin,
   });
@@ -192,15 +192,11 @@ export const ReferencePresetCard: React.FC<ReferencePresetCardProps> = ({
               config={mergedConfig}
               styles={preset.styles}
               labels={preset.labels}
-              getCommentUrl={(c) => `#${preset.id}-${c.id}`}
-              onSubmitComment={({ content, parentId, attachments }) => {
-                addComment(content, parentId, DEMO_USERS.admin, attachments);
+              onSubmitComment={({ content, parentId }) => {
+                addComment(content, parentId);
               }}
               onReactComment={({ id, emoji }) => {
                 reactToComment(id, emoji);
-              }}
-              onVoteComment={({ id, direction }) => {
-                voteComment(id, direction);
               }}
             />
           </div>

@@ -27,18 +27,12 @@ export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({ version }) =
   const [roleKey, setRoleKey] = useState<'admin' | 'author' | 'guest'>('admin');
   const [enableNesting, setEnableNesting] = useState(true);
   const [maxDepth, setMaxDepth] = useState(4);
-  const [indentMode, setIndentMode] = useState<'capped' | 'flat-replies' | 'step'>('capped');
-  const [maxVisualDepth, setMaxVisualDepth] = useState(3);
   const [showAvatars, setShowAvatars] = useState(true);
   const [showThreadLines, setShowThreadLines] = useState(true);
   const [enableReactions, setEnableReactions] = useState(true);
   const [enableMentions, setEnableMentions] = useState(caps.supportsMentions);
   const [enableBasicFormatting, setEnableBasicFormatting] = useState(caps.supportsBasicFormatting);
   const [showSearchControl, setShowSearchControl] = useState(caps.supportsSearchControl);
-  const [enableVotes, setEnableVotes] = useState(true);
-  const [enableAttachments, setEnableAttachments] = useState(true);
-  const [persistDrafts, setPersistDrafts] = useState(false);
-  const [showCharacterCount, setShowCharacterCount] = useState(true);
   const [sortBy, setSortBy] = useState<CommentSortOption>('newest');
   const [activeTab, setActiveTab] = useState<'split' | 'preview' | 'code'>('split');
   const [themePreset, setThemePreset] = useState<'default' | 'indigo' | 'emerald' | 'slate'>('default');
@@ -46,7 +40,7 @@ export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({ version }) =
 
   const currentUser = DEMO_USERS[roleKey];
 
-  const { comments, addComment, editComment, deleteComment, reactToComment, voteComment, pinComment, setTree } =
+  const { comments, addComment, editComment, deleteComment, reactToComment, pinComment, setTree } =
     useCommentTree({
       initialData: STANDARD_DEMO_COMMENTS,
       currentUser,
@@ -67,9 +61,6 @@ export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({ version }) =
     const configLines = [
       `        enableNesting: ${enableNesting},`,
       `        maxDepth: ${maxDepth},`,
-      ...(caps.supportsAntiSquish
-        ? [`        indentMode: '${indentMode}',`, `        maxVisualDepth: ${maxVisualDepth},`]
-        : []),
       `        showAvatars: ${showAvatars},`,
       `        showThreadLines: ${showThreadLines},`,
       `        enableReactions: ${enableReactions},`,
@@ -78,9 +69,6 @@ export const PlaygroundClient: React.FC<PlaygroundClientProps> = ({ version }) =
         ? [`        enableBasicFormatting: ${enableBasicFormatting},`]
         : []),
       ...(caps.supportsSearchControl ? [`        showSearchControl: ${showSearchControl},`] : []),
-      ...(caps.supportsVotes && enableVotes ? [`        voteMode: 'updown',`] : []),
-      ...(caps.supportsAttachments ? [`        enableAttachments: ${enableAttachments},`] : []),
-      ...(caps.supportsDrafts ? [`        persistDrafts: ${persistDrafts},`] : []),
       ...(caps.supportsLinkifyUrls ? [`        linkifyUrls: true,`] : []),
       `        sortBy: '${sortBy}',`,
     ].join('\n');
@@ -148,17 +136,12 @@ ${configLines}
     sortBy,
     enableNesting,
     maxDepth,
-    indentMode,
-    maxVisualDepth,
     showAvatars,
     showThreadLines,
     enableReactions,
     enableMentions,
     enableBasicFormatting,
     showSearchControl,
-    enableVotes,
-    enableAttachments,
-    persistDrafts,
     themePreset,
   ]);
 
@@ -301,40 +284,6 @@ ${configLines}
             />
           </div>
 
-          {caps.supportsAntiSquish && (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Indent Mode (<code className="font-mono">indentMode</code>)
-                </label>
-                <StyledSelect
-                  ariaLabel="Select indent mode"
-                  value={indentMode}
-                  onChange={(val) => setIndentMode(val as 'capped' | 'flat-replies' | 'step')}
-                  options={[
-                    { value: 'capped', label: 'Capped (Recommended)' },
-                    { value: 'flat-replies', label: 'Flat Replies (YouTube)' },
-                    { value: 'step', label: 'Step (Unlimited)' },
-                  ]}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  <code className="font-mono">config.maxVisualDepth</code>: {maxVisualDepth}
-                </label>
-                <input
-                  type="range"
-                  min={1}
-                  max={5}
-                  value={maxVisualDepth}
-                  onChange={(e) => setMaxVisualDepth(Number(e.target.value))}
-                  className="w-full accent-[var(--accent)]"
-                />
-              </div>
-            </>
-          )}
-
           <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)] text-xs font-medium">
             {[
               ['enableNesting', enableNesting, setEnableNesting, true],
@@ -349,10 +298,6 @@ ${configLines}
                 caps.supportsBasicFormatting,
               ],
               ['showSearchControl', showSearchControl, setShowSearchControl, caps.supportsSearchControl],
-              ['voteMode (updown)', enableVotes, setEnableVotes, Boolean(caps.supportsVotes)],
-              ['enableAttachments', enableAttachments, setEnableAttachments, Boolean(caps.supportsAttachments)],
-              ['persistDrafts', persistDrafts, setPersistDrafts, Boolean(caps.supportsDrafts)],
-              ['showCharacterCount', showCharacterCount, setShowCharacterCount, Boolean(caps.supportsDrafts)],
             ]
               .filter(([, , , supported]) => Boolean(supported))
               .map(([label, val, setter]) => {
@@ -400,23 +345,15 @@ ${configLines}
                   config={{
                     enableNesting,
                     maxDepth,
-                    indentMode: caps.supportsAntiSquish ? indentMode : 'step',
-                    maxVisualDepth: caps.supportsAntiSquish ? maxVisualDepth : 5,
                     showAvatars,
                     showThreadLines,
                     enableReactions,
-                    enableMentions: caps.supportsMentions && enableMentions,
-                    enableBasicFormatting: caps.supportsBasicFormatting && enableBasicFormatting,
-                    showSearchControl: caps.supportsSearchControl && showSearchControl,
-                    voteMode: caps.supportsVotes && enableVotes ? 'updown' : 'none',
-                    enableAttachments: Boolean(caps.supportsAttachments && enableAttachments),
-                    persistDrafts: Boolean(caps.supportsDrafts && persistDrafts),
-                    draftKey: 'playground-demo',
-                    showCharacterCount: Boolean(caps.supportsDrafts && showCharacterCount),
-                    linkifyUrls: caps.supportsLinkifyUrls,
+                    enableMentions,
+                    enableBasicFormatting,
+                    showSearchControl,
+                    linkifyUrls: true,
                     sortBy,
                   }}
-                  getCommentUrl={(c) => `#comment-${c.id}`}
                   permissions={{
                     canReply: (_, u) => u?.role !== 'Guest',
                     canReact: (_, u) => u?.role !== 'Guest',
@@ -424,8 +361,8 @@ ${configLines}
                     canDelete: (c, u) => u?.role === 'Admin' || c.author.id === u?.id,
                     canPin: (_, u) => u?.role === 'Admin',
                   }}
-                  onSubmitComment={({ content, parentId, attachments }) => {
-                      addComment(content, parentId, currentUser, attachments);
+                  onSubmitComment={({ content, parentId }) => {
+                      addComment(content, parentId, currentUser);
                     }}
                     onEditComment={({ id, content }) => {
                       editComment(id, content);
@@ -435,9 +372,6 @@ ${configLines}
                     }}
                     onReactComment={({ id, emoji }) => {
                       reactToComment(id, emoji, currentUser);
-                    }}
-                    onVoteComment={({ id, direction }) => {
-                      voteComment(id, direction);
                     }}
                     onPinComment={({ id }) => {
                       pinComment(id);

@@ -15,17 +15,6 @@ export interface CommentReaction {
   hasReacted?: boolean;
 }
 
-export type CommentVoteDirection = 'up' | 'down' | null;
-
-export interface CommentAttachment {
-  id: string;
-  url: string;
-  name: string;
-  mimeType?: string;
-  size?: number;
-  type?: 'image' | 'file';
-}
-
 export interface CommentMentionUser {
   id: string;
   name: string;
@@ -43,9 +32,6 @@ export interface NormalizedComment<TRaw = unknown> {
   deletedAt?: Date | string | number | null;
   author: CommentAuthor;
   reactions?: CommentReaction[];
-  voteScore?: number;
-  userVote?: CommentVoteDirection;
-  attachments?: CommentAttachment[];
   isPinned?: boolean;
   depth: number;
   replyCount?: number;

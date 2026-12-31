@@ -4,10 +4,6 @@ import type { CommentCustomStyles, CommentLabels, NestedCommentsConfig } from '.
 export type ReferenceGroup =
   | 'Modern & Minimal'
   | 'Professional & Editorial'
-  | 'Community & Forum'
-  | 'Developer & Code Review'
-  | 'Social & Media'
-  | 'Support & SaaS Helpdesk'
   | 'Robotic & Sci-Fi'
   | 'Unrealistic & Experimental'
   | 'Retro & Gaming';
@@ -32,10 +28,6 @@ export interface ReferencePreset {
 export const REFERENCE_GROUPS: ReferenceGroup[] = [
   'Modern & Minimal',
   'Professional & Editorial',
-  'Community & Forum',
-  'Developer & Code Review',
-  'Social & Media',
-  'Support & SaaS Helpdesk',
   'Robotic & Sci-Fi',
   'Unrealistic & Experimental',
   'Retro & Gaming',
@@ -532,167 +524,6 @@ export const REFERENCE_PRESETS: ReferencePreset[] = [
     commentItem: { padding: 10, borderRadius: 8, backgroundColor: '#2B2D31' },
     authorBadge: { backgroundColor: '#5865F2', color: '#FFFFFF' },
   }}
-/>`,
-  },
-  {
-    id: 'forum-reddit-upvote',
-    name: 'Forum Upvote Thread',
-    group: 'Community & Forum',
-    description: 'Reddit-style `updown` voting pills, reply truncation (`initialVisibleReplies: 2`), and permalink Copy Link.',
-    swatches: ['#FF4500', '#FFFFFF', '#F8FAFC'],
-    colorScheme: 'light',
-    primaryColor: '#FF4500',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#F8FAFC', padding: 16, borderRadius: 12 },
-    config: { voteMode: 'updown', initialVisibleReplies: 2, indentMode: 'capped', maxVisualDepth: 3, continueThreadDepth: 4, indentSize: 22 },
-    styles: {
-      commentItem: { padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', marginBottom: 8 },
-      threadLine: { backgroundColor: '#CBD5E1' },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ voteMode: 'updown', initialVisibleReplies: 2 }}
-  getCommentUrl={(c) => \`#comment-\${c.id}\`}
-  onVoteComment={({ id, direction }) => voteComment(id, direction)}
-/>`,
-  },
-  {
-    id: 'product-launch-feedback',
-    name: 'Product Launch Feedback',
-    group: 'Community & Forum',
-    description: 'Warm coral upvote-only board with rounded avatars and clean feedback cards.',
-    swatches: ['#E11D48', '#FFF1F2', '#FFFFFF'],
-    colorScheme: 'light',
-    primaryColor: '#E11D48',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#FFF1F2', padding: 16, borderRadius: 14 },
-    config: { voteMode: 'upvote', avatarShape: 'rounded', showCharacterCount: true },
-    styles: {
-      commentItem: { padding: 12, borderRadius: 12, backgroundColor: '#FFFFFF', border: '1px solid #FECDD3' },
-      composerSubmitButton: { borderRadius: 999 },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ voteMode: 'upvote', avatarShape: 'rounded', showCharacterCount: true }}
-/>`,
-  },
-  {
-    id: 'github-pr-review',
-    name: 'GitHub PR Review Thread',
-    group: 'Developer & Code Review',
-    description: 'Monospace-friendly review boxes with inline formatting, character counter, and draft recovery.',
-    swatches: ['#0969DA', '#F6F8FA', '#D0D7DE'],
-    colorScheme: 'light',
-    primaryColor: '#0969DA',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#F6F8FA', padding: 16, borderRadius: 8, border: '1px solid #D0D7DE' },
-    config: { enableBasicFormatting: true, showCharacterCount: true, persistDrafts: true, draftKey: 'pr-review' },
-    styles: {
-      commentItem: { padding: 12, borderRadius: 6, backgroundColor: '#FFFFFF', border: '1px solid #D0D7DE' },
-      authorBadge: { backgroundColor: '#DDF4FF', color: '#0969DA', borderColor: '#54AEFF' },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ enableBasicFormatting: true, showCharacterCount: true, persistDrafts: true }}
-/>`,
-  },
-  {
-    id: 'api-docs-feedback',
-    name: 'API Docs Feedback Widget',
-    group: 'Developer & Code Review',
-    description: 'Dark slate documentation widget with crisp cyan accents and permalink sharing.',
-    swatches: ['#06B6D4', '#0F172A', '#1E293B'],
-    colorScheme: 'dark',
-    primaryColor: '#06B6D4',
-    paperBg: '#1E293B',
-    textColor: '#F8FAFC',
-    wrapperStyle: { backgroundColor: '#0F172A', padding: 16, borderRadius: 10 },
-    config: { enableBasicFormatting: true, voteMode: 'upvote', showSortControl: false },
-    styles: {
-      commentItem: { padding: 10, borderRadius: 8, backgroundColor: '#1E293B', border: '1px solid #334155' },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ enableBasicFormatting: true, voteMode: 'upvote', showSortControl: false }}
-/>`,
-  },
-  {
-    id: 'creator-video-thread',
-    name: 'Creator Video Thread',
-    group: 'Social & Media',
-    description: 'High-contrast social discussion with `upvote` pills, pinned creator highlights, and compact replies.',
-    swatches: ['#EF4444', '#FFFFFF', '#F3F4F6'],
-    colorScheme: 'light',
-    primaryColor: '#EF4444',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#F9FAFB', padding: 16, borderRadius: 12 },
-    config: { voteMode: 'upvote', enableReactions: true, initialVisibleReplies: 2, indentMode: 'flat-replies', showReplyToContext: 'always' },
-    styles: {
-      commentItem: { paddingBlock: 10, borderBottom: '1px solid #E5E7EB' },
-      composerSubmitButton: { borderRadius: 999 },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ voteMode: 'upvote', initialVisibleReplies: 2 }}
-/>`,
-  },
-  {
-    id: 'media-attachment-feed',
-    name: 'Media & Attachment Feed',
-    group: 'Social & Media',
-    description: 'Attachment-ready social feed with image/file dropzone and character counter.',
-    swatches: ['#8B5CF6', '#FAF5FF', '#FFFFFF'],
-    colorScheme: 'light',
-    primaryColor: '#8B5CF6',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#FAF5FF', padding: 16, borderRadius: 14 },
-    config: { enableAttachments: true, showCharacterCount: true, avatarShape: 'circle' },
-    styles: {
-      commentItem: { padding: 12, borderRadius: 12, backgroundColor: '#FFFFFF', border: '1px solid #E9D5FF' },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ enableAttachments: true, showCharacterCount: true }}
-/>`,
-  },
-  {
-    id: 'helpdesk-ticket-notes',
-    name: 'Helpdesk Ticket Notes',
-    group: 'Support & SaaS Helpdesk',
-    description: 'Clean support workspace with `persistDrafts`, `enableAttachments`, and ticket permalink copy.',
-    swatches: ['#0A544E', '#F4F1EA', '#FFFFFF'],
-    colorScheme: 'light',
-    primaryColor: '#0A544E',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#F4F1EA', padding: 16, borderRadius: 10, border: '1px solid #DDD8CE' },
-    config: { enableAttachments: true, persistDrafts: true, draftKey: 'ticket-notes', avatarShape: 'rounded' },
-    styles: {
-      commentItem: { padding: 12, borderRadius: 8, backgroundColor: '#FFFFFF', border: '1px solid #DDD8CE' },
-    },
-    labels: { title: 'Ticket Activity', postButton: 'Add Note' },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ enableAttachments: true, persistDrafts: true }}
-  labels={{ title: 'Ticket Activity', postButton: 'Add Note' }}
-/>`,
-  },
-  {
-    id: 'customer-success-thread',
-    name: 'Customer Success Thread',
-    group: 'Support & SaaS Helpdesk',
-    description: 'Emerald SaaS customer portal with `showCharacterCount` and structured reply threads.',
-    swatches: ['#059669', '#ECFDF5', '#FFFFFF'],
-    colorScheme: 'light',
-    primaryColor: '#059669',
-    paperBg: '#FFFFFF',
-    wrapperStyle: { backgroundColor: '#ECFDF5', padding: 16, borderRadius: 12 },
-    config: { showCharacterCount: true, voteMode: 'upvote', indentSize: 24 },
-    styles: {
-      commentItem: { padding: 12, borderRadius: 10, backgroundColor: '#FFFFFF', border: '1px solid #A7F3D0' },
-    },
-    codeExample: `<NestedComments
-  comments={comments}
-  config={{ showCharacterCount: true, voteMode: 'upvote' }}
 />`,
   },
 ];

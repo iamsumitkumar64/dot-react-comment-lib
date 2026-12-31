@@ -5,7 +5,7 @@ import { defaultConfig } from '../../config/default-config.constants';
 import { defaultLabels } from '../../config/default-labels.constants';
 import { formatRelativeTime } from '../../formatting/date.helper';
 import { findCommentInTree } from '../../tree/tree-ops.helper';
-import type { CommentAttachment, CommentSortOption } from '../../types/comment.type';
+import type { CommentSortOption } from '../../types/comment.type';
 import { findCommentAncestors } from './comment-context.helper';
 import type { CommentContextValue, CommentProviderProps } from './comment-context.type';
 
@@ -31,18 +31,13 @@ export function CommentProvider<T = unknown>({
   isLoadingMore,
   onLoadMore,
   onLoadReplies,
-  onContinueThread,
   mentionUsers,
   onSearchMentions,
   onMentionClick,
-  onUploadAttachment,
-  getCommentUrl,
-  onCopyLink,
   onSubmitComment,
   onEditComment,
   onDeleteComment,
   onReactComment,
-  onVoteComment,
   onPinComment,
   onReportComment,
 }: CommentProviderProps<T>) {
@@ -76,7 +71,6 @@ export function CommentProvider<T = unknown>({
 
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [activeEditId, setActiveEditId] = useState<string | null>(null);
-  const [focusedCommentId, setFocusedCommentId] = useState<string | null>(null);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
 
   const highlightedAncestorIds = useMemo(() => {
@@ -114,29 +108,12 @@ export function CommentProvider<T = unknown>({
   );
 
   const handleSubmitComment = useCallback(
-    async (
-      content: string,
-      parentId: string | null = null,
-      attachments?: CommentAttachment[]
-    ): Promise<boolean> => {
+    async (content: string, parentId: string | null = null): Promise<boolean> => {
       try {
-        let targetParentId = parentId;
-        let parentComment = targetParentId
-          ? findCommentInTree(comments, targetParentId) ?? undefined
+        const parentComment = parentId
+          ? findCommentInTree(comments, parentId) ?? undefined
           : undefined;
-
-        if (
-          parentComment &&
-          mergedConfig.maxDepthBehavior === 'flatten' &&
-          parentComment.depth >= mergedConfig.maxDepth
-        ) {
-          targetParentId = parentComment.parentId;
-          parentComment = targetParentId
-            ? findCommentInTree(comments, targetParentId) ?? undefined
-            : undefined;
-        }
-
-        await onSubmitComment?.({ content, parentId: targetParentId, parentComment, attachments });
+        await onSubmitComment?.({ content, parentId, parentComment });
         setActiveReplyId(null);
         return true;
       } catch (err) {
@@ -144,12 +121,7 @@ export function CommentProvider<T = unknown>({
         return false;
       }
     },
-    [
-      comments,
-      mergedConfig.maxDepth,
-      mergedConfig.maxDepthBehavior,
-      onSubmitComment,
-    ]
+    [comments, onSubmitComment]
   );
 
   const handleEditComment = useCallback(
@@ -230,40 +202,6 @@ export function CommentProvider<T = unknown>({
     [comments, onReportComment]
   );
 
-  const handleVoteComment = useCallback(
-    async (id: string, direction: 'up' | 'down'): Promise<boolean> => {
-      try {
-        const comment = findCommentInTree(comments, id);
-        if (!comment) return false;
-        await onVoteComment?.({ id, direction, comment });
-        return true;
-      } catch (err) {
-        console.error('[dot-react-comment-lib] Error voting on comment:', err);
-        return false;
-      }
-    },
-    [comments, onVoteComment]
-  );
-
-  const handleCopyLink = useCallback(
-    async (id: string): Promise<string | null> => {
-      const comment = findCommentInTree(comments, id);
-      if (!comment) return null;
-      const url = getCommentUrl ? getCommentUrl(comment) : `#comment-${id}`;
-      try {
-        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(url);
-        }
-        onCopyLink?.({ id, url, comment });
-        return url;
-      } catch (err) {
-        console.error('[dot-react-comment-lib] Error copying comment link:', err);
-        return null;
-      }
-    },
-    [comments, getCommentUrl, onCopyLink]
-  );
-
   const contextValue: CommentContextValue<T> = useMemo(
     () => ({
       comments,
@@ -279,8 +217,6 @@ export function CommentProvider<T = unknown>({
       searchQuery: currentSearchQuery,
       setSearchQuery: handleSearchChange,
       highlightedCommentId,
-      focusedCommentId,
-      setFocusedCommentId,
       activeReplyId,
       setActiveReplyId,
       activeEditId,
@@ -292,21 +228,15 @@ export function CommentProvider<T = unknown>({
       isLoadingMore,
       onLoadMore,
       onLoadReplies,
-      onContinueThread,
       mentionUsers,
       onSearchMentions,
       onMentionClick,
-      onUploadAttachment,
-      getCommentUrl,
-      hasCopyLink: Boolean(getCommentUrl || onCopyLink),
       handleSubmitComment,
       handleEditComment,
       handleDeleteComment,
       handleReactComment,
-      handleVoteComment,
       handlePinComment,
       handleReportComment,
-      handleCopyLink,
       formatDate,
     }),
     [
@@ -323,7 +253,6 @@ export function CommentProvider<T = unknown>({
       currentSearchQuery,
       handleSearchChange,
       highlightedCommentId,
-      focusedCommentId,
       activeReplyId,
       activeEditId,
       collapsedIds,
@@ -333,21 +262,15 @@ export function CommentProvider<T = unknown>({
       isLoadingMore,
       onLoadMore,
       onLoadReplies,
-      onContinueThread,
       mentionUsers,
       onSearchMentions,
       onMentionClick,
-      onUploadAttachment,
-      getCommentUrl,
-      onCopyLink,
       handleSubmitComment,
       handleEditComment,
       handleDeleteComment,
       handleReactComment,
-      handleVoteComment,
       handlePinComment,
       handleReportComment,
-      handleCopyLink,
       formatDate,
     ]
   );

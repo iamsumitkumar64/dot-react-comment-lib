@@ -4,13 +4,9 @@ import React, { useState } from 'react';
 import { Button } from '../../components/button';
 import { ConfirmDialog } from '../../components/confirm-dialog';
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CheckIcon,
   DeleteIcon,
   EditIcon,
   FlagIcon,
-  LinkIcon,
   PinIcon,
   ReplyIcon,
 } from '../../components/icons/icons';
@@ -27,7 +23,6 @@ export function CommentActions<T = unknown>({
   canReport,
 }: CommentActionsProps<T>) {
   const {
-    config,
     labels,
     styles: customStyles,
     classes,
@@ -35,60 +30,20 @@ export function CommentActions<T = unknown>({
     setActiveReplyId,
     activeEditId,
     setActiveEditId,
-    hasCopyLink,
     handleDeleteComment,
     handlePinComment,
     handleReportComment,
-    handleVoteComment,
-    handleCopyLink,
   } = useCommentContext();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
 
   if (comment.deletedAt) return null;
-
-  const showVotes = config.voteMode !== 'none';
-  if (!showVotes && !canReply && !canEdit && !canDelete && !canPin && !canReport && !hasCopyLink) {
-    return null;
-  }
+  if (!canReply && !canEdit && !canDelete && !canPin && !canReport) return null;
 
   return (
     <div
       className={[styles.actions, classes.actions].filter(Boolean).join(' ')}
       style={customStyles.actionsContainer}
     >
-      {showVotes && (
-        <div className={styles.voteGroup} style={customStyles.voteContainer}>
-          <button
-            type="button"
-            aria-label="Upvote"
-            aria-pressed={comment.userVote === 'up'}
-            onClick={() => handleVoteComment(comment.id, 'up')}
-            style={customStyles.voteButton}
-            className={[styles.voteBtn, comment.userVote === 'up' ? styles.voteBtnActive : '']
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <ArrowUpIcon size={13} />
-          </button>
-          <span className={styles.voteScore}>{comment.voteScore ?? 0}</span>
-          {config.voteMode === 'updown' && (
-            <button
-              type="button"
-              aria-label="Downvote"
-              aria-pressed={comment.userVote === 'down'}
-              onClick={() => handleVoteComment(comment.id, 'down')}
-              style={customStyles.voteButton}
-              className={[styles.voteBtn, comment.userVote === 'down' ? styles.voteBtnActive : '']
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <ArrowDownIcon size={13} />
-            </button>
-          )}
-        </div>
-      )}
-
       {canReply && (
         <Button
           variant="ghost"
@@ -122,23 +77,6 @@ export function CommentActions<T = unknown>({
         >
           <PinIcon size={14} />
           <span>{comment.isPinned ? labels.unpinAction : labels.pinAction}</span>
-        </Button>
-      )}
-
-      {hasCopyLink && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={async () => {
-            const url = await handleCopyLink(comment.id);
-            if (url) {
-              setCopiedLink(true);
-              setTimeout(() => setCopiedLink(false), 1800);
-            }
-          }}
-        >
-          {copiedLink ? <CheckIcon size={14} /> : <LinkIcon size={14} />}
-          <span>{copiedLink ? labels.copiedLinkTag : labels.copyLinkAction}</span>
         </Button>
       )}
 

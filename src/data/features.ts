@@ -14,12 +14,6 @@ export interface FeatureEdgeCase {
   configOrProp: string;
 }
 
-export interface FeatureSubOption {
-  id: string;
-  label: string;
-  summary: string;
-}
-
 export interface FeatureDefinition {
   slug: string;
   title: string;
@@ -30,7 +24,6 @@ export interface FeatureDefinition {
   useCases: string[];
   propsUsed: string[];
   edgeCases: FeatureEdgeCase[];
-  subOptions?: FeatureSubOption[];
   defaultCode: string;
 }
 
@@ -154,7 +147,7 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
       'Switching to flat sequential comments (`enableNesting: false`) for product reviews or activity logs.',
       'Letting users collapse noisy sub-threads by clicking the vertical `ThreadConnector` line or reply pill.',
     ],
-    propsUsed: ['config.enableNesting', 'config.maxDepth', 'config.maxDepthBehavior', 'config.indentMode', 'config.maxVisualDepth', 'config.continueThreadDepth', 'config.showReplyToContext', 'config.initialVisibleReplies'],
+    propsUsed: ['config.enableNesting', 'config.maxDepth', 'config.indentSize', 'config.showThreadLines', 'config.collapsible', 'config.defaultExpanded'],
     edgeCases: [
       {
         scenario: 'Comment reaches `config.maxDepth`',
@@ -172,34 +165,15 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
         configOrProp: 'config.defaultExpanded={false}',
       },
     ],
-    subOptions: [
-      {
-        id: 'depth-collapse',
-        label: 'Depth & Collapse',
-        summary: 'Nesting depth limits, thread guide lines, and initial collapse state.',
-      },
-      {
-        id: 'anti-squish',
-        label: 'Anti-Squish Deep Replies',
-        summary: 'Prevent horizontal squishing in deep reply chains with indentMode & maxVisualDepth.',
-      },
-      {
-        id: 'reply-truncation',
-        label: 'Reply Truncation',
-        summary: 'Cap initially visible replies per thread and reveal more on click.',
-      },
-    ],
     defaultCode: `<NestedComments
   comments={comments}
   config={{
     enableNesting: true,
-    maxDepth: 5,
-    maxDepthBehavior: 'flatten',
-    indentMode: 'capped',      // 'capped' | 'flat-replies' | 'step'
-    maxVisualDepth: 4,         // Stops side-shifting after depth 4
-    showReplyToContext: 'deep',
-    continueThreadDepth: 6,    // Optional "Continue this thread →" drill-down
-    initialVisibleReplies: 3,
+    maxDepth: 2,
+    indentSize: 28,
+    showThreadLines: true,
+    collapsible: true,
+    defaultExpanded: true,
   }}
 />`,
   },
@@ -283,17 +257,17 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
   },
   {
     slug: 'reactions-emoji-picker',
-    title: 'Emoji Reactions, Voting & Lazy Picker',
+    title: 'Emoji Reactions & Lazy Picker',
     category: 'Reactions & Actions',
     level: 'Zero-Config',
-    badge: 'Reactions + voteMode',
+    badge: '~300KB Lazy Loaded',
     summary:
-      'Interactive reaction chips, upvote/downvote score pills (voteMode), customizable quick-reaction bar, and a lazy-loaded full emoji picker.',
+      'Interactive reaction chips with user tooltips, customizable quick-reaction bar, and a dynamically lazy-loaded full emoji picker.',
     useCases: [
-      'Adding Slack/GitHub-style emoji reactions or Reddit-style upvote/downvote (`voteMode: "updown"`) controls.',
+      'Adding Slack/GitHub-style emoji reactions with active state (`hasReacted`) and who-reacted tooltips.',
       'Keeping initial bundle size small: `emoji-picker-react` is only fetched when a user opens the picker.',
     ],
-    propsUsed: ['config.enableReactions', 'config.quickReactions', 'config.enableEmojiPicker', 'config.voteMode', 'onReactComment', 'onVoteComment'],
+    propsUsed: ['config.enableReactions', 'config.quickReactions', 'config.enableEmojiPicker', 'onReactComment'],
     edgeCases: [
       {
         scenario: 'Toggling an existing reaction',
@@ -306,28 +280,16 @@ import { CommentProvider, useCommentTree } from 'dot-react-comment-lib/headless'
         configOrProp: 'config.enableEmojiPicker',
       },
     ],
-    subOptions: [
-      {
-        id: 'emoji-reactions',
-        label: 'Emoji Reactions & Picker',
-        summary: 'Toggle reaction chips and the categorized emoji picker popover.',
-      },
-      {
-        id: 'voting',
-        label: 'Upvotes / Downvotes',
-        summary: 'Configure Reddit/HN-style voting via voteMode: "none" | "upvote" | "updown".',
-      },
-    ],
     defaultCode: `<NestedComments
   comments={comments}
   config={{
     enableReactions: true,
     enableEmojiPicker: true,
-    voteMode: 'updown',
     quickReactions: ['👍', '❤️', '🔥', '🎉', '🚀', '👀'],
   }}
-  onReactComment={({ id, emoji, action }) => console.log(id, emoji, action)}
-  onVoteComment={({ id, direction }) => console.log('vote:', id, direction)}
+  onReactComment={({ id, emoji, action }) => {
+    console.log(id, emoji, action);
+  }}
 />`,
   },
   {
@@ -513,13 +475,13 @@ await runOptimistic(
     level: 'Advanced',
     badge: 'Full Slot Control',
     summary:
-      'Style any UI slot with CSSProperties `styles`, Tailwind/CSS `classes`, i18n `labels`, attachments, draft persistence, and custom `renderers` (`authorBadge`, `footer`, `composerToolbarExtra`).',
+      'Style any UI slot with CSSProperties `styles`, Tailwind/CSS `classes`, i18n `labels`, and custom `renderers`.',
     useCases: [
-      'Matching your design system (rounded bubbles, minimal borders, brand accent colors) via `styles` and `--drc-*` tokens.',
-      'Enabling file/image attachments, `localStorage` draft recovery, character counter, and permalink Copy Link.',
-      'Extending author badges, comment footers, and composer toolbars via `renderers.authorBadge`, `footer`, and `composerToolbarExtra`.',
+      'Matching your design system (rounded bubbles, minimal borders, brand accent colors) via `styles`.',
+      'Translating all UI strings and validation messages into Spanish, French, Hindi, or any language via `labels`.',
+      'Replacing the default avatar or comment body with custom JSX via `renderers`.',
     ],
-    propsUsed: ['styles', 'classes', 'labels', 'renderers', 'config.enableAttachments', 'config.persistDrafts', 'config.showCharacterCount', 'getCommentUrl'],
+    propsUsed: ['styles', 'classes', 'labels', 'renderers', 'composerPosition'],
     edgeCases: [
       {
         scenario: 'Partial `labels` override',
@@ -532,40 +494,14 @@ await runOptimistic(
         configOrProp: 'config.showAvatars={false}',
       },
     ],
-    subOptions: [
-      {
-        id: 'slot-styles',
-        label: 'Slot Styles & Labels',
-        summary: 'Customize avatar visibility, card styles via styles, and copy via labels.',
-      },
-      {
-        id: 'attachments-drafts',
-        label: 'Attachments & Drafts',
-        summary: 'Enable image/file attachments, localStorage draft auto-save, and character counter.',
-      },
-      {
-        id: 'renderers-permalink',
-        label: 'Extra Renderers & Permalink',
-        summary: 'Inject authorBadge / composerToolbarExtra renderers and copyable permalinks.',
-      },
-    ],
     defaultCode: `<NestedComments
   comments={comments}
-  config={{
-    enableAttachments: true,
-    persistDrafts: true,
-    draftKey: 'my-thread',
-    showCharacterCount: true,
-  }}
-  getCommentUrl={(c) => \`#comment-\${c.id}\`}
   labels={{ title: 'Discussion', postButton: 'Publish' }}
   styles={{
     commentItem: { padding: 12, borderRadius: 8, border: '1px solid #e2e8f0' },
     composerSubmitButton: { borderRadius: 99 },
   }}
   renderers={{
-    authorBadge: (author) => author.role ? <span>✓ {author.role}</span> : null,
-    composerToolbarExtra: () => <span>Markdown supported</span>,
     emptyState: () => <p>Be the first to share your thoughts!</p>,
   }}
 />`,
